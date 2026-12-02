@@ -1,0 +1,396 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Phím tắt Revit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: một cột, danh sách toggle kiểu Notion; mỗi nhóm một màu chữ, phím hiển thị như phím bấm. */
+:root {
+  --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --bg: #ffffff;
+  --fg: #2f3437;
+  --muted: #787774;
+  --line: #ebeae8;
+  --hover: #f3f2ef;
+  --chip-bg: #f7f6f3;
+  --chip-line: #d6d4cf;
+  --field-line: #d6d4cf;
+  --focus: #2b7199;
+
+  --blue: #2b7199;
+  --red: #c2403b;
+  --green: #3b7a58;
+  --orange: #b85c00;
+  --purple: #7f53a3;
+  --brown: #8f5d47;
+  --teal: #2a7f86;
+  --pink: #b23f7c;
+  --grey: #6b6a66;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #191919; --fg: #e6e6e4; --muted: #9b9a97; --line: #2f2f2f; --hover: #252525;
+    --chip-bg: #2a2a2a; --chip-line: #484848; --field-line: #484848; --focus: #5aa6d6;
+    --blue: #5aa6d6; --red: #ff7b72; --green: #55b38c; --orange: #ffa344; --purple: #b48ad9;
+    --brown: #d09a7e; --teal: #4fb3bb; --pink: #ee7fb1; --grey: #a3a29e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #191919; --fg: #e6e6e4; --muted: #9b9a97; --line: #2f2f2f; --hover: #252525;
+  --chip-bg: #2a2a2a; --chip-line: #484848; --field-line: #484848; --focus: #5aa6d6;
+  --blue: #5aa6d6; --red: #ff7b72; --green: #55b38c; --orange: #ffa344; --purple: #b48ad9;
+  --brown: #d09a7e; --teal: #4fb3bb; --pink: #ee7fb1; --grey: #a3a29e;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 780px; margin-inline: auto; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.15; letter-spacing: -0.01em; font-weight: 700; margin: 0 0 8px; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0 0 18px; max-width: 62ch; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.srch { flex: 1 1 230px; min-width: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+input[type="search"] {
+  width: 100%; font: inherit; padding: 8px 12px;
+  border: 1px solid var(--field-line); border-radius: 6px;
+  background: var(--bg); color: var(--fg);
+}
+input[type="search"]::placeholder { color: var(--muted); }
+.ghost {
+  font: inherit; font-size: 13.5px; padding: 8px 12px;
+  border: 1px solid var(--field-line); border-radius: 6px;
+  background: var(--bg); color: var(--fg); cursor: pointer;
+}
+.ghost:hover { background: var(--hover); }
+.meta { color: var(--muted); font-size: 13px; margin: 12px 0 18px; font-variant-numeric: tabular-nums; }
+
+/* Toggle */
+details.grp { margin: 0; }
+details.grp > summary {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 6px; margin-left: -6px; border-radius: 6px;
+  cursor: pointer; list-style: none; user-select: none;
+}
+details.grp > summary::-webkit-details-marker { display: none; }
+details.grp > summary:hover { background: var(--hover); }
+.tri { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted); }
+.tri svg { width: 12px; height: 12px; transition: transform .12s ease; }
+details[open] > summary .tri svg { transform: rotate(90deg); }
+.ttl { font-weight: 650; font-size: 17px; color: var(--hue, var(--fg)); min-width: 0; text-wrap: balance; }
+.sub > summary .ttl { font-size: 15px; font-weight: 600; color: var(--fg); }
+.cnt { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.body { padding: 2px 0 10px 26px; }
+.sub { margin-top: 4px; }
+
+.h-blue { --hue: var(--blue); } .h-red { --hue: var(--red); } .h-green { --hue: var(--green); }
+.h-orange { --hue: var(--orange); } .h-purple { --hue: var(--purple); } .h-brown { --hue: var(--brown); }
+.h-teal { --hue: var(--teal); } .h-pink { --hue: var(--pink); } .h-grey { --hue: var(--grey); }
+.h-ink { --hue: var(--fg); }
+
+/* Rows */
+.rows { display: flex; flex-direction: column; }
+.row {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) minmax(0, 200px);
+  grid-template-areas: "k v e";
+  gap: 2px 14px; align-items: baseline;
+  padding: 7px 0 7px 4px; border-bottom: 1px solid var(--line);
+}
+.rows .row:last-child { border-bottom: 0; }
+.keys { grid-area: k; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.vn { grid-area: v; min-width: 0; }
+.en { grid-area: e; min-width: 0; color: var(--muted); font-size: 13px; }
+kbd {
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600; line-height: 1.6;
+  padding: 1px 7px 0; color: var(--fg); background: var(--chip-bg);
+  border: 1px solid var(--chip-line); border-bottom-width: 2px; border-radius: 5px;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.sep { color: var(--muted); font-size: 12px; }
+
+#empty { color: var(--muted); padding: 12px 0; margin: 0; }
+.note { color: var(--muted); font-size: 13px; max-width: 66ch; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+
+@media (max-width: 560px) {
+  .row { grid-template-columns: 116px minmax(0, 1fr); grid-template-areas: "k v" "k e"; gap: 0 12px; }
+  .body { padding-left: 18px; }
+  .ttl { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .tri svg { transition: none; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <h1>Phím tắt Revit</h1>
+    <p class="lede">Gõ hai chữ cái liên tiếp, không cần nhấn Enter. Bấm vào tên nhóm để mở hoặc gập.</p>
+    <div class="tools">
+      <label class="srch"><span class="sr">Tìm lệnh hoặc phím</span><input id="q" type="search" placeholder="Tìm lệnh hoặc phím: copy, MV, ẩn…" autocomplete="off"></label>
+      <button class="ghost" id="openAll" type="button">Mở tất cả</button>
+      <button class="ghost" id="closeAll" type="button">Gập tất cả</button>
+    </div>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <div id="list"></div>
+  <p id="empty" hidden>Không có lệnh nào khớp. Thử gõ tên lệnh tiếng Anh hoặc tiếng Việt không dấu.</p>
+
+  <p class="note">Đây là phím tắt mặc định của Revit, dùng làm giá trị tham khảo. Máy đã tùy biến sẽ khác bảng này. Xem và sửa tại View → User Interface → Keyboard Shortcuts; nút Export xuất file .xml để dùng chung cho cả nhóm.</p>
+</main>
+
+<script>
+(function () {
+  var GROUPS = [
+    { id: 'zoom', name: 'Zoom & điều hướng view', hue: 'blue', open: true, items: [
+      [['ZR', 'ZZ'], 'Phóng to vùng chọn (kéo khung)', 'Zoom In Region'],
+      [['ZO', 'ZV'], 'Thu nhỏ 2 lần', 'Zoom Out (2x)'],
+      [['ZF', 'ZE', 'ZX'], 'Vừa khung nhìn', 'Zoom to Fit'],
+      [['ZA'], 'Vừa khung ở mọi view đang mở', 'Zoom All to Fit'],
+      [['ZS'], 'Về kích thước sheet', 'Zoom Sheet Size'],
+      [['ZP'], 'Quay lại zoom trước', 'Previous Pan/Zoom']
+    ]},
+    { id: 'modify', name: 'Chỉnh sửa (Modify)', hue: 'red', items: [
+      [['MV'], 'Di chuyển', 'Move'],
+      [['CO', 'CC'], 'Sao chép', 'Copy'],
+      [['RO'], 'Xoay', 'Rotate'],
+      [['RE'], 'Đổi tỷ lệ', 'Scale'],
+      [['MM'], 'Đối xứng, chọn trục', 'Mirror – Pick Axis'],
+      [['DM'], 'Đối xứng, vẽ trục', 'Mirror – Draw Axis'],
+      [['AR'], 'Tạo mảng', 'Array'],
+      [['AL'], 'Căn chỉnh', 'Align'],
+      [['OF'], 'Offset (dời song song)', 'Offset'],
+      [['TR'], 'Cắt / kéo dài về góc', 'Trim/Extend to Corner'],
+      [['SL'], 'Cắt đôi phần tử', 'Split Element'],
+      [['DE'], 'Xóa', 'Delete'],
+      [['PN'], 'Ghim', 'Pin'],
+      [['UP'], 'Bỏ ghim', 'Unpin'],
+      [['MA'], 'Copy thuộc tính loại', 'Match Type Properties'],
+      [['CS'], 'Tạo đối tượng tương tự', 'Create Similar'],
+      [['LW'], 'Chỉnh nét đường', 'Linework'],
+      [['PT'], 'Tô vật liệu lên mặt', 'Paint'],
+      [['SF'], 'Chia mặt', 'Split Face'],
+      [['WJ'], 'Chỉnh liên kết tường', 'Wall Joins']
+    ]},
+    { id: 'create', name: 'Vẽ & tạo đối tượng', hue: 'green', items: [
+      [['WA'], 'Tường', 'Wall'],
+      [['DR'], 'Cửa đi', 'Door'],
+      [['WN'], 'Cửa sổ', 'Window'],
+      [['CL'], 'Cột', 'Column'],
+      [['BM'], 'Dầm', 'Beam'],
+      [['BR'], 'Giằng chéo', 'Brace'],
+      [['GR'], 'Lưới trục', 'Grid'],
+      [['LL'], 'Cao độ', 'Level'],
+      [['RM'], 'Phòng', 'Room'],
+      [['RS'], 'Đường phân chia phòng', 'Room Separator'],
+      [['CM'], 'Đặt cấu kiện', 'Place a Component'],
+      [['RP'], 'Mặt phẳng tham chiếu', 'Reference Plane'],
+      [['LI'], 'Đường mô hình', 'Model Line']
+    ]},
+    { id: 'annotate', name: 'Ghi chú & kích thước', hue: 'orange', items: [
+      [['DI'], 'Kích thước thẳng', 'Aligned Dimension'],
+      [['DL'], 'Đường chi tiết', 'Detail Line'],
+      [['TX'], 'Ghi chú chữ', 'Text'],
+      [['TG'], 'Tag theo loại', 'Tag by Category'],
+      [['EL'], 'Ghi cao độ điểm', 'Spot Elevation'],
+      [['RT'], 'Tag phòng', 'Room Tag'],
+      [['EW'], 'Sửa đường gióng kích thước', 'Edit Witness Lines']
+    ]},
+    { id: 'hide', name: 'Ẩn, hiện & cách ly', hue: 'purple', items: [
+      [['VV', 'VG'], 'Bảng hiển thị đối tượng trong view', 'Visibility/Graphics'],
+      [['HH'], 'Ẩn tạm phần tử đã chọn', 'Hide Element (temporary)'],
+      [['HC'], 'Ẩn tạm theo loại', 'Hide Category (temporary)'],
+      [['HI'], 'Cách ly tạm phần tử đã chọn', 'Isolate Element (temporary)'],
+      [['IC'], 'Cách ly tạm theo loại', 'Isolate Category (temporary)'],
+      [['HR'], 'Hủy ẩn / cách ly tạm', 'Reset Temporary Hide/Isolate'],
+      [['EH'], 'Ẩn phần tử trong view', 'Hide Element'],
+      [['EU'], 'Hiện lại phần tử', 'Unhide Element'],
+      [['VH'], 'Ẩn theo loại trong view', 'Hide Category'],
+      [['VU'], 'Hiện lại theo loại', 'Unhide Category'],
+      [['RH'], 'Xem các phần tử đang bị ẩn', 'Reveal Hidden Elements']
+    ]},
+    { id: 'graphic', name: 'Kiểu hiển thị view', hue: 'brown', items: [
+      [['WF'], 'Khung dây', 'Wireframe'],
+      [['HL'], 'Ẩn nét khuất', 'Hidden Line'],
+      [['SD'], 'Tô bóng', 'Shaded'],
+      [['GD'], 'Tùy chọn hiển thị đồ họa', 'Graphic Display Options'],
+      [['TL'], 'Bật / tắt nét mảnh', 'Thin Lines']
+    ]},
+    { id: 'snaps', name: 'Bắt điểm (Snaps)', hue: 'teal', items: [
+      [['SE'], 'Điểm đầu / cuối', 'Endpoints'],
+      [['SM'], 'Trung điểm', 'Midpoints'],
+      [['SC'], 'Tâm', 'Centers'],
+      [['SI'], 'Giao điểm', 'Intersections'],
+      [['SP'], 'Vuông góc', 'Perpendicular'],
+      [['ST'], 'Tiếp tuyến', 'Tangents'],
+      [['SN'], 'Điểm gần nhất', 'Nearest'],
+      [['SQ'], 'Điểm góc phần tư', 'Quadrants'],
+      [['SX'], 'Điểm (point)', 'Points'],
+      [['SW'], 'Lưới mặt phẳng làm việc', 'Work Plane Grid'],
+      [['SO'], 'Tắt toàn bộ bắt điểm', 'Snaps Off'],
+      [['SS'], 'Tắt bắt điểm tạm thời', 'Turn Override Off']
+    ]},
+    { id: 'mep', name: 'MEP', hue: 'pink', subs: [
+      { id: 'mep-hvac', name: 'Cơ khí (HVAC)', items: [
+        [['DT'], 'Ống gió', 'Duct'],
+        [['DF'], 'Phụ kiện ống gió', 'Duct Fitting'],
+        [['DA'], 'Phụ tùng ống gió', 'Duct Accessory'],
+        [['FD'], 'Ống gió mềm', 'Flex Duct'],
+        [['AT'], 'Miệng gió', 'Air Terminal'],
+        [['ME'], 'Thiết bị cơ khí', 'Mechanical Equipment']
+      ]},
+      { id: 'mep-pipe', name: 'Đường ống & cấp thoát nước', items: [
+        [['PI'], 'Ống', 'Pipe'],
+        [['PF'], 'Phụ kiện ống', 'Pipe Fitting'],
+        [['PA'], 'Phụ tùng ống (van…)', 'Pipe Accessory'],
+        [['FP'], 'Ống mềm', 'Flex Pipe'],
+        [['PX'], 'Thiết bị vệ sinh', 'Plumbing Fixture'],
+        [['SK'], 'Đầu phun chữa cháy', 'Sprinkler']
+      ]},
+      { id: 'mep-elec', name: 'Điện', items: [
+        [['CN'], 'Ống luồn dây', 'Conduit'],
+        [['CT'], 'Máng cáp', 'Cable Tray'],
+        [['LF'], 'Đèn', 'Lighting Fixture']
+      ]}
+    ]},
+    { id: 'general', name: 'Nhóm, cửa sổ & bảng', hue: 'grey', items: [
+      [['GP'], 'Tạo nhóm', 'Create Group'],
+      [['UG'], 'Rã nhóm', 'Ungroup'],
+      [['EG'], 'Sửa nhóm', 'Edit Group'],
+      [['WT'], 'Xếp các cửa sổ view cạnh nhau', 'Tile Windows'],
+      [['WC'], 'Xếp chồng các cửa sổ view', 'Cascade Windows'],
+      [['PP', 'Ctrl+1'], 'Bật / tắt bảng Properties', 'Properties'],
+      [['F1'], 'Trợ giúp', 'Help'],
+      [['F7'], 'Kiểm tra chính tả', 'Spelling']
+    ]},
+    { id: 'keys', name: 'Phím chung & thao tác chọn', hue: 'ink', items: [
+      [['Enter'], 'Lặp lại lệnh vừa dùng', 'Repeat Last Command'],
+      [['Esc'], 'Hủy lệnh (bấm 2 lần để về Modify)', 'Cancel'],
+      [['Ctrl+Z', 'Ctrl+Y'], 'Hoàn tác / làm lại', 'Undo / Redo'],
+      [['Ctrl+S'], 'Lưu file', 'Save'],
+      [['Ctrl+Tab'], 'Chuyển giữa các view đang mở', 'Switch Windows'],
+      [['Ctrl+F4'], 'Đóng view đang xem', 'Close View'],
+      [['Tab'], 'Luân phiên đối tượng chồng nhau khi rê chuột, chọn cả chuỗi', 'Cycle / Chain Select'],
+      [['Ctrl+click'], 'Thêm vào lựa chọn', 'Add to Selection'],
+      [['Shift+click'], 'Bỏ khỏi lựa chọn', 'Remove from Selection'],
+      [['Space'], 'Xoay / lật hướng khi đặt cấu kiện', 'Rotate while placing'],
+      [['Shift'], 'Giữ khi vẽ để ép ngang / đứng', 'Constrain (Ortho)']
+    ]},
+    { id: 'mouse', name: 'Chuột', hue: 'ink', items: [
+      [['Con lăn'], 'Phóng to / thu nhỏ', 'Zoom'],
+      [['Giữ con lăn'], 'Kéo để di chuyển view', 'Pan'],
+      [['Shift + giữ con lăn'], 'Kéo để xoay mô hình (view 3D)', 'Orbit'],
+      [['Click đúp con lăn'], 'Vừa khung nhìn', 'Zoom to Fit']
+    ]}
+  ];
+
+  var LS = 'revit-shortcuts-open';
+  var list = document.getElementById('list');
+  var input = document.getElementById('q');
+  var empty = document.getElementById('empty');
+  var saved = null;
+
+  function norm(s) {
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
+  }
+  function count(g) {
+    if (g.items) return g.items.length;
+    return g.subs.reduce(function (n, s) { return n + s.items.length; }, 0);
+  }
+  function keysHtml(keys) {
+    return keys.map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('<span class="sep">/</span>');
+  }
+  function rowsHtml(items) {
+    return '<div class="rows">' + items.map(function (it) {
+      var s = norm(it[0].join(' ') + ' ' + it[1] + ' ' + it[2]);
+      return '<div class="row" data-s="' + s + '"><div class="keys">' + keysHtml(it[0]) + '</div><div class="vn">' + it[1] + '</div><div class="en">' + it[2] + '</div></div>';
+    }).join('') + '</div>';
+  }
+  var TRI = '<span class="tri" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5l6.5 4.5L3 10.5z" fill="currentColor"/></svg></span>';
+  function groupHtml(g, nested) {
+    var cls = 'grp' + (nested ? ' sub' : ' h-' + g.hue);
+    var body = g.items ? rowsHtml(g.items) : g.subs.map(function (s) { return groupHtml(s, true); }).join('');
+    return '<details class="' + cls + '" data-id="' + g.id + '"' + (g.open ? ' open' : '') + '>' +
+      '<summary>' + TRI + '<span class="ttl">' + g.name + '</span><span class="cnt">' + count(g) + '</span></summary>' +
+      '<div class="body">' + body + '</div></details>';
+  }
+
+  function snapshot() {
+    var o = {};
+    list.querySelectorAll('details').forEach(function (d) { o[d.getAttribute('data-id')] = d.open; });
+    return o;
+  }
+  function restore(o) {
+    if (!o) return;
+    list.querySelectorAll('details').forEach(function (d) {
+      var id = d.getAttribute('data-id');
+      if (Object.prototype.hasOwnProperty.call(o, id)) d.open = !!o[id];
+    });
+  }
+  function load() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
+  function save() {
+    if (input.value.trim()) return;
+    try { localStorage.setItem(LS, JSON.stringify(snapshot())); } catch (e) {}
+  }
+
+  function applyFilter() {
+    var q = norm(input.value.trim());
+    if (q && saved === null) saved = snapshot();
+    var shown = 0;
+    list.querySelectorAll(':scope > details').forEach(function (g) {
+      var gm = 0;
+      g.querySelectorAll('.row').forEach(function (r) {
+        var m = !q || r.getAttribute('data-s').indexOf(q) !== -1;
+        r.hidden = !m;
+        if (m) gm++;
+      });
+      g.querySelectorAll('details.sub').forEach(function (sd) {
+        var has = Array.prototype.some.call(sd.querySelectorAll('.row'), function (r) { return !r.hidden; });
+        sd.hidden = !has;
+        if (q && has) sd.open = true;
+      });
+      g.hidden = gm === 0;
+      if (q && gm > 0) g.open = true;
+      shown += gm;
+    });
+    if (!q && saved) { restore(saved); saved = null; }
+    empty.hidden = !(q && shown === 0);
+  }
+
+  list.innerHTML = GROUPS.map(function (g) { return groupHtml(g, false); }).join('');
+  restore(load());
+
+  var total = GROUPS.reduce(function (n, g) { return n + count(g); }, 0);
+  document.getElementById('meta').textContent = GROUPS.length + ' nhóm · ' + total + ' lệnh · phím tắt mặc định, giá trị tham khảo';
+
+  list.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('summary')) setTimeout(save, 0);
+  });
+  input.addEventListener('input', applyFilter);
+  document.getElementById('openAll').addEventListener('click', function () {
+    list.querySelectorAll('details').forEach(function (d) { d.open = true; });
+    save();
+  });
+  document.getElementById('closeAll').addEventListener('click', function () {
+    list.querySelectorAll('details').forEach(function (d) { d.open = false; });
+    save();
+  });
+})();
+</script>
+
+</body></html>

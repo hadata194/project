@@ -1,0 +1,729 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lệnh tắt AutoCAD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: một cột kiểu trang Notion, mỗi nhóm lệnh là một khối toggle có thể thu gọn, thanh tìm kiếm dính trên cùng */
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --fg: #2b2a27;
+  --muted: #77746c;
+  --line: #e7e5df;
+  --hover: #f1f0ec;
+  --accent: #1f5fbf;
+  --accent-soft: rgba(31, 95, 191, 0.12);
+  --key-bg: #f3f1ec;
+  --key-line: #dcd9d1;
+  --gs: 52%;
+  --gl: 44%;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1c1e;
+    --surface: #222326;
+    --fg: #e8e6e1;
+    --muted: #9c998f;
+    --line: #2f3033;
+    --hover: #27282b;
+    --accent: #7aaef5;
+    --accent-soft: rgba(122, 174, 245, 0.16);
+    --key-bg: #2a2b2e;
+    --key-line: #3a3b3f;
+    --gs: 58%;
+    --gl: 64%;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1c1e;
+  --surface: #222326;
+  --fg: #e8e6e1;
+  --muted: #9c998f;
+  --line: #2f3033;
+  --hover: #27282b;
+  --accent: #7aaef5;
+  --accent-soft: rgba(122, 174, 245, 0.16);
+  --key-bg: #2a2b2e;
+  --key-line: #3a3b3f;
+  --gs: 58%;
+  --gl: 64%;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+.wrap { max-width: 58rem; margin: 0 auto; min-width: 0; }
+
+header h1 {
+  margin: 0 0 .5rem;
+  font-size: clamp(1.9rem, 5vw, 2.5rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); max-width: 42rem; }
+.lede b { color: var(--fg); font-weight: 600; }
+
+.toolbar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--bg);
+  padding-block: .9rem .75rem;
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search { position: relative; flex: 1 1 14rem; min-width: 0; }
+.search svg { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input {
+  width: 100%;
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .55rem .75rem .55rem 2.2rem;
+}
+.search input::placeholder { color: var(--muted); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.btn {
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .5rem .8rem;
+  cursor: pointer;
+}
+.btn:hover { background: var(--hover); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.chips {
+  display: flex;
+  gap: .4rem;
+  overflow-x: auto;
+  padding-block: .85rem .35rem;
+  scrollbar-width: thin;
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font: inherit;
+  font-size: .8rem;
+  color: var(--fg);
+  background: hsl(var(--h) var(--gs) 50% / .12);
+  border: 0;
+  border-radius: 999px;
+  padding: .3rem .7rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip:hover { background: hsl(var(--h) var(--gs) 50% / .22); }
+.chip i, .dot { width: .55rem; height: .55rem; border-radius: 3px; background: hsl(var(--h) var(--gs) var(--gl)); flex: none; display: inline-block; }
+
+.meta { margin: .6rem 0 0; font-size: .8rem; color: var(--muted); min-height: 1.2em; }
+
+#list { margin-top: .5rem; display: flex; flex-direction: column; gap: .35rem; }
+.grp { scroll-margin-top: 5.5rem; --gc: hsl(var(--h) var(--gs) var(--gl)); }
+.grp h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.gh {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  padding: .5rem .5rem;
+  text-align: left;
+  cursor: pointer;
+}
+.gh:hover { background: var(--hover); }
+.caret { flex: none; color: var(--muted); transition: transform .15s ease; }
+.gh[aria-expanded="true"] .caret { transform: rotate(90deg); }
+.gname { font-size: 1.05rem; }
+.cnt { margin-left: auto; font-size: .75rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gb { padding-left: 1.7rem; padding-bottom: .6rem; }
+.note { margin: .1rem .5rem .5rem; font-size: .85rem; color: var(--muted); max-width: 44rem; }
+
+.row {
+  display: grid;
+  grid-template-columns: calc(var(--kw) + 1.5rem) minmax(0, 11rem) minmax(0, 1fr) 2rem;
+  gap: .2rem .8rem;
+  align-items: start;
+  padding: .4rem .5rem;
+  border-radius: 8px;
+}
+.row:hover { background: var(--hover); }
+.k {
+  justify-self: start;
+  max-width: 100%;
+  font: 600 .8rem/1.35 var(--mono);
+  color: var(--fg);
+  background: var(--key-bg);
+  border: 1px solid var(--key-line);
+  border-bottom: 2px solid var(--gc);
+  border-radius: 6px;
+  padding: .12rem .45rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+button.k { cursor: pointer; }
+button.k:hover { background: var(--accent-soft); border-color: var(--accent); border-bottom-color: var(--accent); }
+.k.plain { font-family: var(--sans); font-weight: 600; font-size: .8rem; }
+.c { font: 500 .75rem/1.6 var(--mono); color: var(--muted); letter-spacing: .02em; overflow-wrap: anywhere; }
+.d { min-width: 0; font-size: .9rem; color: var(--fg); }
+.star {
+  justify-self: end;
+  width: 1.7rem; height: 1.7rem;
+  display: grid; place-items: center;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: .45;
+}
+.row:hover .star, .star.on, .star:focus-visible { opacity: 1; }
+.star:hover { background: var(--accent-soft); color: var(--accent); }
+.star svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.star.on { color: var(--accent); }
+.star.on svg { fill: currentColor; }
+
+.empty { padding: 2rem .5rem; color: var(--muted); }
+.foot { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .82rem; color: var(--muted); max-width: 46rem; }
+.foot code { font-family: var(--mono); font-size: .78rem; background: var(--key-bg); border: 1px solid var(--key-line); border-radius: 4px; padding: 0 .3rem; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: .85rem;
+  padding: .5rem .9rem;
+  border-radius: 8px;
+  max-width: calc(100vw - 32px);
+  overflow-wrap: anywhere;
+  z-index: 20;
+}
+
+@media (max-width: 620px) {
+  body { padding-top: 1.5rem; }
+  .gb { padding-left: .25rem; }
+  .row { grid-template-columns: calc(var(--kwm) + 1.5rem) minmax(0, 1fr) 2rem; }
+  .k { grid-column: 1; grid-row: 1 / span 2; }
+  .c, .d { grid-column: 2; }
+  .c:empty { display: none; }
+  .star { grid-column: 3; grid-row: 1 / span 2; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .caret { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Lệnh tắt AutoCAD</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <div class="toolbar" role="search">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="Tìm theo lệnh tắt, tên lệnh hoặc chức năng (ví dụ: offset, layer, F8)" aria-label="Tìm lệnh">
+    </div>
+    <button class="btn" id="open-all" type="button">Mở hết</button>
+    <button class="btn" id="close-all" type="button">Thu gọn</button>
+  </div>
+  <nav class="chips" id="chips" aria-label="Nhảy tới nhóm lệnh"></nav>
+  <p class="meta" id="meta" aria-live="polite"></p>
+
+  <main id="list"></main>
+
+  <p class="foot">
+    Lệnh tắt lấy theo bản <code>acad.pgp</code> mặc định, có thể khác theo phiên bản hoặc do công ty đã tùy biến. Gõ <code>ALIASEDIT</code> để mở và sửa file alias, thêm lệnh tắt riêng cho nhóm. Một số lệnh (BCOUNT, EXPORTPDF, DIM, BLEND...) chỉ có từ các bản mới.
+  </p>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var G = [
+    { id: 'co-ban', name: 'Thao tác cơ bản', h: 220, kind: 'key', rows: [
+      ['Enter / Space', '', 'Lặp lại lệnh vừa dùng khi dòng lệnh đang trống; xác nhận khi đang trong lệnh'],
+      ['Esc', '', 'Hủy lệnh đang chạy, bỏ chọn đối tượng'],
+      ['↑ / ↓', '', 'Gọi lại các lệnh đã gõ trên dòng lệnh'],
+      ['Chuột phải', '', 'Menu ngữ cảnh; có thể đặt thành Enter trong OPTIONS → User Preferences → Right-click Customization'],
+      ['Shift + chuột phải', '', 'Menu truy bắt điểm tạm thời (Osnap override)'],
+      ['-lệnh', '', 'Thêm dấu trừ trước tên lệnh để chạy bản dòng lệnh, không mở hộp thoại (-LAYER, -PURGE, -PLOT, -INSERT)']
+    ]},
+    { id: 've', name: 'Vẽ', h: 215, note: 'Gõ lệnh tắt rồi Space. Phần lớn lệnh có thêm lựa chọn hiện trên dòng lệnh; gõ chữ in hoa trong ngoặc vuông để chọn.', rows: [
+      ['L', 'LINE', 'Đoạn thẳng. C để đóng kín, U để lùi một đoạn'],
+      ['PL', 'PLINE', 'Đa tuyến. W đổi bề rộng, A chuyển sang cung, L quay lại đoạn thẳng'],
+      ['C', 'CIRCLE', 'Đường tròn. T = tiếp xúc 2 đối tượng + bán kính; 2P, 3P theo điểm'],
+      ['A', 'ARC', 'Cung tròn, mặc định theo 3 điểm. Nhập C để bắt đầu từ tâm'],
+      ['REC', 'RECTANG', 'Hình chữ nhật. D nhập dài × rộng, F bo góc, C vát góc'],
+      ['POL', 'POLYGON', 'Đa giác đều, nội tiếp (I) hoặc ngoại tiếp (C) đường tròn'],
+      ['EL', 'ELLIPSE', 'Ellipse; option A vẽ cung elip'],
+      ['SPL', 'SPLINE', 'Đường cong spline qua các điểm (Fit) hoặc điểm điều khiển (CV)'],
+      ['XL', 'XLINE', 'Đường dựng hình dài vô hạn. H ngang, V đứng, O song song'],
+      ['RAY', '', 'Tia xuất phát từ một điểm, dài vô hạn một phía'],
+      ['PO', 'POINT', 'Đặt điểm. Kiểu hiển thị chỉnh bằng PDMODE và PDSIZE'],
+      ['H', 'HATCH', 'Tô mặt cắt, vật liệu. Bấm Pick Points hoặc Select objects. BH cũng gọi lệnh này'],
+      ['GD', 'GRADIENT', 'Tô chuyển màu'],
+      ['REG', 'REGION', 'Biến biên kín thành region để dùng UNION, SUBTRACT, AREA'],
+      ['BO', 'BOUNDARY', 'Tạo polyline hoặc region từ vùng kín (bấm điểm bên trong)'],
+      ['DO', 'DONUT', 'Vòng khuyên: nhập đường kính trong và ngoài. Đường kính trong bằng 0 cho chấm đặc'],
+      ['REV', 'REVCLOUD', 'Đám mây hiệu chỉnh, dùng đánh dấu vùng sửa trên hồ sơ'],
+      ['DIV', 'DIVIDE', 'Chia đối tượng thành N phần bằng nhau bằng điểm hoặc block'],
+      ['ME', 'MEASURE', 'Đặt điểm hoặc block cách đều theo khoảng cách cho trước'],
+      ['ML', 'MLINE', 'Đa đường song song theo kiểu MLSTYLE'],
+      ['WIPEOUT', '', 'Vùng che nền, hữu ích khi ghi chữ đè lên nét']
+    ]},
+    { id: 'sua', name: 'Sửa', h: 12, rows: [
+      ['M', 'MOVE', 'Di chuyển. Điểm gốc rồi điểm đến, hoặc rê hướng và nhập khoảng cách'],
+      ['CO / CP', 'COPY', 'Sao chép nhiều lần (mặc định). D nhập độ dời, A tạo mảng nhanh'],
+      ['RO', 'ROTATE', 'Xoay. C giữ bản gốc, R xoay theo góc tham chiếu'],
+      ['SC', 'SCALE', 'Phóng thu. R = tham chiếu: chọn 2 điểm đoạn có sẵn rồi nhập chiều dài mới'],
+      ['MI', 'MIRROR', 'Đối xứng qua trục. Đặt MIRRTEXT = 0 để chữ không bị lật'],
+      ['AR', 'ARRAY', 'Mảng chữ nhật, cực hoặc theo đường dẫn (ARRAYRECT, ARRAYPOLAR, ARRAYPATH)'],
+      ['O', 'OFFSET', 'Tạo đường song song. T = đi qua điểm chọn, E = xóa gốc, L = chọn layer của bản mới'],
+      ['TR', 'TRIM', 'Cắt đến ranh giới. Enter ở bước chọn biên để cắt theo mọi đối tượng; giữ Shift = kéo dài'],
+      ['EX', 'EXTEND', 'Kéo dài đến ranh giới. Enter để chọn tất cả; giữ Shift = cắt'],
+      ['F', 'FILLET', 'Bo góc. R đặt bán kính, P làm cho cả polyline. Bán kính 0 hoặc giữ Shift để nối thành góc nhọn'],
+      ['CHA', 'CHAMFER', 'Vát góc theo hai khoảng cách (D) hoặc khoảng cách + góc (A)'],
+      ['S', 'STRETCH', 'Kéo giãn đối tượng; phải chọn bằng khung cắt (kéo phải sang trái)'],
+      ['LEN', 'LENGTHEN', 'Đổi chiều dài đoạn. DE nhập độ tăng, T nhập tổng dài, DY kéo động'],
+      ['BR', 'BREAK', 'Cắt đứt một đoạn. F chọn lại điểm đầu; gõ @ ở điểm thứ hai để cắt tại một điểm'],
+      ['J', 'JOIN', 'Nối các đoạn thẳng, cung, polyline rời thành một đối tượng'],
+      ['X', 'EXPLODE', 'Phân rã polyline, block, hatch, kích thước thành các phần tử'],
+      ['E', 'ERASE', 'Xóa đối tượng'],
+      ['PE', 'PEDIT', 'Sửa polyline. M chọn nhiều, J nối, W đổi bề rộng'],
+      ['AL', 'ALIGN', 'Căn theo 1 đến 3 cặp điểm. Với hai cặp điểm, trả lời N để không đổi tỉ lệ'],
+      ['SPE', 'SPLINEDIT', 'Sửa spline'],
+      ['DR', 'DRAWORDER', 'Đổi thứ tự hiển thị: đưa lên trước hoặc ra sau (hatch ra sau: DR, chọn, B)'],
+      ['OVERKILL', '', 'Xóa đối tượng trùng, gộp đoạn chồng lên nhau và thẳng hàng'],
+      ['BLEND', '', 'Nối trơn hai đối tượng hở bằng spline'],
+      ['OOPS', '', 'Khôi phục đối tượng vừa bị ERASE hoặc BLOCK'],
+      ['U', 'UNDO', 'Hoàn tác một bước; UNDO n để lùi n bước'],
+      ['REDO', '', 'Làm lại bước vừa hoàn tác']
+    ]},
+    { id: 'chon', name: 'Chọn đối tượng', h: 275, rows: [
+      ['Trái → phải', '', 'Khung Window (nét liền, xanh dương): chỉ chọn đối tượng nằm trọn trong khung', 'k'],
+      ['Phải → trái', '', 'Khung Crossing (nét đứt, xanh lá): chọn cả đối tượng chỉ chạm khung', 'k'],
+      ['ALL', '', 'Ở dấu nhắc Select objects: chọn tất cả đối tượng (bỏ qua layer tắt hoặc đóng băng)'],
+      ['W / C', '', 'Ở dấu nhắc Select objects: ép dùng Window / Crossing'],
+      ['WP / CP', '', 'Chọn theo đa giác tự vẽ: Window Polygon / Crossing Polygon'],
+      ['F', '', 'Fence: kéo đường cắt, chọn mọi đối tượng bị đường đó đi qua'],
+      ['P', '', 'Previous: chọn lại nhóm vừa chọn ở lệnh trước'],
+      ['L', '', 'Last: chọn đối tượng vẽ sau cùng'],
+      ['R / Shift + click', '', 'Bỏ đối tượng khỏi tập đang chọn', 'k'],
+      ['Ctrl + A', '', 'Chọn toàn bộ bản vẽ', 'k'],
+      ['Shift + Space', '', 'Xoay vòng các đối tượng chồng nhau tại điểm bấm', 'k'],
+      ['QSELECT', '', 'Chọn lọc theo loại, layer, màu, giá trị thuộc tính'],
+      ['SELECTSIMILAR', '', 'Chọn mọi đối tượng cùng loại và layer với đối tượng đang chọn'],
+      ['FI', 'FILTER', 'Bộ lọc chọn nâng cao, lưu và gọi lại bộ lọc'],
+      ['SELECT', '', 'Chọn trước, ra lệnh sau (dùng P để lấy lại tập chọn)']
+    ]},
+    { id: 'layer', name: 'Layer & thuộc tính', h: 160, rows: [
+      ['LA', 'LAYER', 'Mở bảng Layer Properties'],
+      ['LAYISO', '', 'Cô lập layer của đối tượng chọn, tắt các layer còn lại'],
+      ['LAYUNISO', '', 'Khôi phục sau LAYISO'],
+      ['LAYOFF', '', 'Tắt layer của đối tượng chọn'],
+      ['LAYON', '', 'Bật lại mọi layer đang tắt'],
+      ['LAYFRZ', '', 'Đóng băng layer của đối tượng chọn'],
+      ['LAYTHW', '', 'Rã đông mọi layer'],
+      ['LAYLCK', '', 'Khóa layer của đối tượng chọn'],
+      ['LAYULK', '', 'Mở khóa layer của đối tượng chọn'],
+      ['LAYMCUR', '', 'Lấy layer của đối tượng chọn làm layer hiện hành'],
+      ['LAYCUR', '', 'Chuyển đối tượng chọn sang layer hiện hành'],
+      ['LAYMRG', '', 'Gộp layer này vào layer khác và xóa layer cũ'],
+      ['LAYDEL', '', 'Xóa layer cùng toàn bộ đối tượng trên layer đó (dùng cẩn thận)'],
+      ['LAYWALK', '', 'Duyệt từng layer để xem nội dung'],
+      ['LAYERP', '', 'Quay lại trạng thái layer trước đó'],
+      ['MA', 'MATCHPROP', 'Chép thuộc tính từ đối tượng mẫu sang đối tượng khác; S để chọn thuộc tính được chép'],
+      ['PR / MO / CH', 'PROPERTIES', 'Mở bảng Properties (Ctrl+1) để xem và sửa thuộc tính'],
+      ['COL', 'COLOR', 'Đặt màu hiện hành'],
+      ['LT', 'LINETYPE', 'Quản lý kiểu đường: nạp đường tim, nét đứt'],
+      ['LTS', 'LTSCALE', 'Hệ số tỉ lệ kiểu đường toàn bản vẽ. Nét đứt hiển thị như nét liền thì chỉnh ở đây rồi RE'],
+      ['LW', 'LWEIGHT', 'Bề rộng nét; nút LWT trên thanh trạng thái bật tắt hiển thị'],
+      ['CELTSCALE', '', 'Tỉ lệ kiểu đường cho đối tượng vẽ tiếp theo']
+    ]},
+    { id: 'chu', name: 'Chữ & bảng', h: 35, rows: [
+      ['T / MT', 'MTEXT', 'Văn bản nhiều dòng; kéo khung để đặt bề rộng'],
+      ['DT', 'TEXT', 'Văn bản một dòng'],
+      ['ED', 'DDEDIT', 'Sửa nội dung chữ (nhấp đúp đối tượng cũng được)'],
+      ['ST', 'STYLE', 'Kiểu chữ: font, chiều cao, tỉ lệ rộng'],
+      ['TB', 'TABLE', 'Chèn bảng; sửa ô bằng nhấp đúp'],
+      ['FIELD', '', 'Chèn trường liên kết (diện tích, tên file, ngày); cập nhật bằng REGEN hoặc UPDATEFIELD'],
+      ['TEXTTOFRONT', '', 'Đưa chữ và kích thước lên trên hatch và nét khác'],
+      ['SCALETEXT', '', 'Đổi cỡ chữ theo tỉ lệ, giữ nguyên vị trí chèn'],
+      ['JUSTIFYTEXT', '', 'Đổi điểm căn lề chữ mà không dời chữ'],
+      ['SPELL', '', 'Kiểm tra chính tả'],
+      ['FIND', '', 'Tìm và thay chữ trong bản vẽ']
+    ]},
+    { id: 'kich-thuoc', name: 'Kích thước & chú thích', h: 340, rows: [
+      ['DLI', 'DIMLINEAR', 'Kích thước ngang hoặc đứng'],
+      ['DAL', 'DIMALIGNED', 'Kích thước song song với đoạn'],
+      ['DAN', 'DIMANGULAR', 'Kích thước góc'],
+      ['DRA', 'DIMRADIUS', 'Bán kính'],
+      ['DDI', 'DIMDIAMETER', 'Đường kính'],
+      ['DCE', 'DIMCENTER', 'Dấu tâm đường tròn hoặc cung'],
+      ['DBA', 'DIMBASELINE', 'Kích thước chuẩn (cùng gốc) tiếp từ kích thước có sẵn'],
+      ['DCO', 'DIMCONTINUE', 'Kích thước nối tiếp'],
+      ['DOR', 'DIMORDINATE', 'Kích thước tọa độ'],
+      ['DIM', '', 'Kích thước thông minh: tự nhận dạng đối tượng và chọn loại phù hợp'],
+      ['D / DST', 'DIMSTYLE', 'Quản lý kiểu kích thước; chỉnh tỉ lệ ở Fit → Use overall scale'],
+      ['DED', 'DIMEDIT', 'Sửa nội dung, xoay chữ, nghiêng đường gióng'],
+      ['DIMTEDIT', '', 'Dời hoặc xoay vị trí chữ kích thước'],
+      ['DIMSPACE', '', 'Giãn đều khoảng cách giữa các đường kích thước song song'],
+      ['DIMBREAK', '', 'Ngắt đường kích thước tại chỗ giao nhau'],
+      ['QDIM', '', 'Ghi nhanh nhiều kích thước cho nhiều đối tượng'],
+      ['MLEADER', '', 'Ghi chú dẫn nhiều dòng (multileader)'],
+      ['MLEADERSTYLE', '', 'Kiểu multileader'],
+      ['LE', 'QLEADER', 'Leader nhanh (kiểu cũ)']
+    ]},
+    { id: 'block', name: 'Block, Xref & dữ liệu', h: 190, rows: [
+      ['B', 'BLOCK', 'Tạo block trong bản vẽ hiện tại'],
+      ['I', 'INSERT', 'Chèn block hoặc file; gõ S, R ở dấu nhắc để đặt tỉ lệ và góc xoay'],
+      ['W', 'WBLOCK', 'Xuất đối tượng ra file DWG riêng'],
+      ['BEDIT', '', 'Sửa block trong Block Editor (nhấp đúp block cũng mở)'],
+      ['BCOUNT', '', 'Đếm số lượng block trong bản vẽ (bản mới)'],
+      ['ATT', 'ATTDEF', 'Định nghĩa thuộc tính cho block'],
+      ['ATE', 'ATTEDIT', 'Sửa giá trị thuộc tính block'],
+      ['BATTMAN', '', 'Quản lý thứ tự và thuộc tính của block'],
+      ['ATTSYNC', '', 'Đồng bộ thuộc tính khi sửa định nghĩa block'],
+      ['XR', 'XREF', 'Mở bảng External References'],
+      ['XA', 'XATTACH', 'Gắn file DWG tham chiếu ngoài'],
+      ['XB', 'XBIND', 'Gộp layer, block, kiểu của xref vào bản vẽ chính'],
+      ['XC', 'XCLIP', 'Cắt xén vùng hiển thị của xref hoặc block'],
+      ['IAT', 'IMAGEATTACH', 'Gắn ảnh nền (bản đồ, bản scan)'],
+      ['PDFATTACH', '', 'Gắn PDF làm nền tham chiếu'],
+      ['REN', 'RENAME', 'Đổi tên layer, block, kiểu chữ, kiểu kích thước'],
+      ['PU', 'PURGE', 'Dọn layer, block, kiểu không dùng; chạy vài lần cho sạch'],
+      ['AUDIT', '', 'Kiểm tra và sửa lỗi cấu trúc dữ liệu bản vẽ'],
+      ['RECOVER', '', 'Mở và sửa file DWG bị lỗi'],
+      ['ADC', 'DESIGNCENTER', 'Kéo block, layer, kiểu từ bản vẽ khác sang (Ctrl+2)'],
+      ['DATAEXTRACTION', '', 'Trích dữ liệu đối tượng và block ra bảng hoặc Excel']
+    ]},
+    { id: 'quan-sat', name: 'Quan sát & khung nhìn', h: 100, rows: [
+      ['Z', 'ZOOM', 'Gõ rồi Enter để zoom kéo; thêm lựa chọn ở các dòng dưới'],
+      ['Z → E', '', 'Zoom Extents: thấy toàn bộ bản vẽ', 'k'],
+      ['Z → W', '', 'Zoom theo khung chọn', 'k'],
+      ['Z → P', '', 'Quay lại khung nhìn trước', 'k'],
+      ['Z → A', '', 'Zoom All theo giới hạn bản vẽ', 'k'],
+      ['Z → O', '', 'Zoom vào đối tượng chọn', 'k'],
+      ['Z → S', '', 'Zoom theo hệ số, ví dụ 0.5x; trong layout dùng 1xp', 'k'],
+      ['P', 'PAN', 'Dịch khung nhìn'],
+      ['Lăn chuột giữa', '', 'Zoom theo vị trí con trỏ', 'k'],
+      ['Giữ chuột giữa', '', 'Pan (kéo khung nhìn)', 'k'],
+      ['Nhấp đúp chuột giữa', '', 'Zoom Extents', 'k'],
+      ['Shift + giữ chuột giữa', '', 'Xoay 3D Orbit', 'k'],
+      ['RE', 'REGEN', 'Làm tươi hiển thị: đường tròn bị góc cạnh, hatch hoặc nét đứt sai'],
+      ['REA', 'REGENALL', 'Làm tươi mọi khung nhìn'],
+      ['V', 'VIEW', 'Lưu và gọi các khung nhìn đã đặt tên'],
+      ['UC', 'UCSMAN', 'Quản lý hệ tọa độ người dùng (UCS)'],
+      ['UCS', '', 'Đổi hệ tọa độ; UCS rồi W để về hệ World'],
+      ['PLAN', '', 'Đưa khung nhìn về mặt bằng của UCS hiện hành'],
+      ['HIDEOBJECTS', '', 'Ẩn tạm đối tượng chọn'],
+      ['ISOLATEOBJECTS', '', 'Chỉ giữ đối tượng chọn hiển thị'],
+      ['UNISOLATEOBJECTS', '', 'Hiện lại đối tượng đã ẩn hoặc cô lập'],
+      ['FILL', '', 'Bật tắt hiển thị tô đặc, solid hatch, polyline có bề rộng'],
+      ['REGENAUTO', '', 'Bật tắt tự động regen'],
+      ['MV', 'MVIEW', 'Tạo viewport trong layout'],
+      ['MS / PS', 'MSPACE / PSPACE', 'Vào không gian model hoặc paper trong viewport (nhấp đúp trong hoặc ngoài viewport cũng được)'],
+      ['LO', 'LAYOUT', 'Quản lý tab layout'],
+      ['VPORTS', '', 'Chia màn hình model thành nhiều khung nhìn']
+    ]},
+    { id: 'osnap', name: 'Truy bắt điểm & tọa độ', h: 300, note: 'Gõ tên truy bắt ở dấu nhắc chọn điểm, hoặc Shift + chuột phải để chọn từ menu. Chỉ có tác dụng cho lần chọn điểm đó.', rows: [
+      ['END', 'ENDPOINT', 'Điểm cuối'],
+      ['MID', 'MIDPOINT', 'Điểm giữa'],
+      ['CEN', 'CENTER', 'Tâm đường tròn, cung'],
+      ['INT', 'INTERSECTION', 'Giao điểm'],
+      ['PER', 'PERPENDICULAR', 'Vuông góc'],
+      ['TAN', 'TANGENT', 'Tiếp điểm'],
+      ['NEA', 'NEAREST', 'Điểm gần nhất trên đối tượng'],
+      ['NOD', 'NODE', 'Điểm (đối tượng POINT)'],
+      ['QUA', 'QUADRANT', 'Điểm một phần tư trên đường tròn'],
+      ['INS', 'INSERT', 'Điểm chèn của block, chữ'],
+      ['EXT', 'EXTENSION', 'Kéo dài ảo từ đoạn hoặc cung'],
+      ['APP', 'APPARENT', 'Giao điểm biểu kiến: hai đối tượng chưa cắt nhau'],
+      ['PAR', 'PARALLEL', 'Song song với đoạn chọn'],
+      ['FRO', 'FROM', 'Điểm cách điểm gốc một khoảng: gõ FRO, bắt điểm gốc, nhập @dx,dy'],
+      ['TT', 'TRACK', 'Điểm theo dõi tạm thời để gióng thẳng hàng'],
+      ['M2P', '', 'Điểm giữa của hai điểm tự chọn'],
+      ['NON', 'NONE', 'Tắt truy bắt cho lần chọn điểm này'],
+      ['x,y', '', 'Tọa độ tuyệt đối'],
+      ['@dx,dy', '', 'Tọa độ tương đối so với điểm vừa chọn'],
+      ['@d<góc', '', 'Tọa độ cực tương đối: khoảng cách và góc (độ)'],
+      ['#x,y', '', 'Ép tọa độ tuyệt đối khi đang bật Dynamic Input'],
+      ['Hướng + số', '', 'Direct distance: rê chuột theo hướng (Ortho hoặc Polar) rồi gõ khoảng cách, Enter', 'k'],
+      ['OS / SE', 'OSNAP / DSETTINGS', 'Hộp thoại Drafting Settings: snap, grid, polar, truy bắt thường trú, dynamic input'],
+      ['SN', 'SNAP', 'Bước nhảy con trỏ'],
+      ['GRID', '', 'Lưới hiển thị'],
+      ['ORTHO', '', 'Chỉ vẽ theo phương ngang và đứng']
+    ]},
+    { id: 'phim', name: 'Phím chức năng & Ctrl', h: 55, kind: 'key', rows: [
+      ['F1', '', 'Trợ giúp'],
+      ['F2', '', 'Cửa sổ lịch sử lệnh (Text Window)'],
+      ['F3', '', 'Bật tắt truy bắt điểm thường trú (Osnap)'],
+      ['F4', '', 'Bật tắt truy bắt 3D'],
+      ['F5', '', 'Đổi mặt phẳng isometric (Isoplane)'],
+      ['F6', '', 'Dynamic UCS'],
+      ['F7', '', 'Lưới (Grid)'],
+      ['F8', '', 'Ortho'],
+      ['F9', '', 'Snap'],
+      ['F10', '', 'Polar tracking'],
+      ['F11', '', 'Object snap tracking'],
+      ['F12', '', 'Dynamic Input'],
+      ['Ctrl + 1', '', 'Bảng Properties'],
+      ['Ctrl + 2', '', 'Design Center'],
+      ['Ctrl + 3', '', 'Tool Palettes'],
+      ['Ctrl + 4', '', 'Sheet Set Manager'],
+      ['Ctrl + 8', '', 'QuickCalc'],
+      ['Ctrl + 9', '', 'Ẩn hiện dòng lệnh'],
+      ['Ctrl + 0', '', 'Clean Screen: ẩn thanh công cụ, mở rộng vùng vẽ'],
+      ['Ctrl + N / O', '', 'Tạo mới / mở file'],
+      ['Ctrl + S', '', 'Lưu (QSAVE)'],
+      ['Ctrl + Shift + S', '', 'Lưu thành (SAVEAS)'],
+      ['Ctrl + P', '', 'In (PLOT)'],
+      ['Ctrl + Q', '', 'Thoát AutoCAD'],
+      ['Ctrl + Z / Y', '', 'Hoàn tác / làm lại'],
+      ['Ctrl + C / X / V', '', 'Chép / cắt / dán'],
+      ['Ctrl + Shift + C', '', 'Chép kèm điểm gốc (COPYBASE), dán đúng vị trí mong muốn'],
+      ['Ctrl + Shift + V', '', 'Dán thành block'],
+      ['Ctrl + Tab', '', 'Chuyển sang bản vẽ đang mở kế tiếp'],
+      ['Ctrl + PgUp / PgDn', '', 'Chuyển giữa các tab Model và Layout'],
+      ['Ctrl + W', '', 'Bật tắt chọn xoay vòng (Selection Cycling)'],
+      ['Ctrl + Shift + P', '', 'Bật tắt Quick Properties']
+    ]},
+    { id: 'in-an', name: 'In ấn & xuất file', h: 20, rows: [
+      ['PLOT', '', 'Mở hộp thoại in (Ctrl+P)'],
+      ['PAGESETUP', '', 'Thiết lập trang in lưu theo layout'],
+      ['EXPORTPDF', '', 'Xuất PDF nhanh từ layout hoặc model'],
+      ['PUBLISH', '', 'In hoặc xuất hàng loạt nhiều layout, nhiều file thành một PDF'],
+      ['PRE', 'PREVIEW', 'Xem trước bản in'],
+      ['PLOTSTYLE', '', 'Chọn plot style hiện hành'],
+      ['STYLESMANAGER', '', 'Mở thư mục chứa file CTB và STB'],
+      ['CONVERTCTB', '', 'Chuyển bản vẽ từ plot style đặt tên (STB) sang theo màu (CTB)'],
+      ['EXP', 'EXPORT', 'Xuất sang định dạng khác (DWF, WMF, FBX...)'],
+      ['SAVEAS', '', 'Lưu thành DWG phiên bản thấp hơn hoặc DXF (Ctrl+Shift+S)'],
+      ['ETRANSMIT', '', 'Đóng gói bản vẽ kèm xref, font, ảnh thành file ZIP để gửi đi'],
+      ['-PLOT', '', 'Bản dòng lệnh của PLOT, dùng khi hộp thoại in không mở']
+    ]},
+    { id: 'do', name: 'Đo đạc & tiện ích', h: 125, rows: [
+      ['DI', 'DIST', 'Đo khoảng cách và góc giữa hai điểm'],
+      ['AA', 'AREA', 'Đo diện tích và chu vi. O chọn đối tượng kín, A cộng dồn, S trừ'],
+      ['LI / LS', 'LIST', 'Liệt kê thuộc tính đối tượng: chiều dài, diện tích, tọa độ, layer'],
+      ['ID', '', 'Hiện tọa độ một điểm'],
+      ['MEA', 'MEASUREGEOM', 'Đo khoảng cách, bán kính, góc, diện tích, thể tích'],
+      ['CAL', '', 'Máy tính trên dòng lệnh, dùng được cả với điểm truy bắt'],
+      ['QUICKCALC', '', 'Máy tính khoa học và đổi đơn vị (Ctrl+8)'],
+      ['UN', 'UNITS', 'Đặt đơn vị dài, góc và độ chính xác hiển thị'],
+      ['INSUNITS', '', 'Biến đơn vị chèn block và xref; sai đơn vị thì block chèn vào bị lệch tỉ lệ'],
+      ['LIMITS', '', 'Giới hạn vùng vẽ'],
+      ['OP', 'OPTIONS', 'Tùy chọn hệ thống: đường dẫn, autosave, màu nền, hiển thị'],
+      ['SET', 'SETVAR', 'Xem và đổi biến hệ thống (PICKADD, MIRRTEXT, PDMODE, LTSCALE...)'],
+      ['STA', 'STATUS', 'Thông tin file: số đối tượng, đơn vị, giới hạn'],
+      ['AP', 'APPLOAD', 'Nạp file LISP, ARX, DLL'],
+      ['CUI', '', 'Tùy chỉnh giao diện, phím tắt, ribbon'],
+      ['ALIASEDIT', '', 'Mở và sửa file alias (acad.pgp) để thêm lệnh tắt riêng']
+    ]},
+    { id: 'combo', name: 'Chuỗi thao tác hay dùng', h: 245, kind: 'key', note: 'Các chuỗi lặp đi lặp lại khi xử lý mặt bằng, mặt cắt và nhận file từ bên khác.', rows: [
+      ['SC → R', '', 'Đưa bản scan hoặc bản đồ về đúng tỉ lệ: chọn đối tượng, điểm gốc, gõ R, bấm hai đầu đoạn đã biết, nhập chiều dài thật'],
+      ['SC → 0.001', '', 'Đổi mm sang m (nhân 1000 để đổi ngược lại). Kiểm tra UNITS và INSUNITS trước khi chèn xref'],
+      ['AL', '', 'Dời và xoay một khối khớp vị trí bằng hai cặp điểm; trả lời N để giữ nguyên tỉ lệ'],
+      ['O → TR → F', '', 'Dựng nhanh mặt cắt, bậc, lề đường: offset, cắt phần thừa, fillet bán kính 0 để nối góc'],
+      ['J → PE', '', 'Nối các đoạn rời thành polyline kín trước khi AA, BO hoặc HATCH'],
+      ['AA → O', '', 'Lấy diện tích và chu vi polyline kín; dùng FIELD để gắn vào chữ ghi chú'],
+      ['LAYISO → LAYUNISO', '', 'Xem riêng một lớp (cọc, ống, tim đường) rồi khôi phục nguyên trạng'],
+      ['QSELECT → E', '', 'Xóa hàng loạt theo layer, loại đối tượng hoặc màu'],
+      ['MA', '', 'Đồng bộ nhanh layer, màu, kiểu nét giữa các đối tượng'],
+      ['DR → B', '', 'Đẩy hatch ra sau nét để không che đường biên (DRAWORDER, Back)'],
+      ['XR → XB', '', 'Gộp xref vào bản vẽ khi cần nộp một file duy nhất (Bind hoặc Insert)'],
+      ['PU → OVERKILL → AUDIT', '', 'Dọn file trước khi nộp: bỏ rác, đối tượng trùng, kiểm tra lỗi'],
+      ['ETRANSMIT', '', 'Gửi hồ sơ kèm xref, font, CTB để người nhận mở không mất tham chiếu'],
+      ['DATAEXTRACTION', '', 'Thống kê số lượng block (cọc, hố ga, thiết bị) ra bảng hoặc Excel']
+    ]}
+  ];
+
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var norm = function (s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); };
+  var STAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg>';
+  var CARET = '<svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+  var ALL = [];
+  G.forEach(function (g) {
+    g.items = g.rows.map(function (r, i) {
+      var o = { id: g.id + '-' + i, key: r[0], cmd: r[1], desc: r[2], plain: g.kind === 'key' || r[3] === 'k' };
+      o.hay = norm(o.key + ' ' + o.cmd + ' ' + o.desc);
+      ALL.push(o);
+      return o;
+    });
+  });
+  var byId = {};
+  ALL.forEach(function (o) { byId[o.id] = o; });
+
+  var KEY = 'acad-lenh-tat-v1';
+  var st = { open: new Set(G.map(function (g) { return g.id; })), pins: [], q: '' };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) {
+      if (Array.isArray(saved.open)) st.open = new Set(saved.open);
+      if (Array.isArray(saved.pins)) st.pins = saved.pins.filter(function (id) { return byId[id]; });
+    }
+  } catch (e) {}
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ open: Array.from(st.open), pins: st.pins })); } catch (e) {}
+  }
+
+  $('#lede').innerHTML = 'Gõ lệnh tắt rồi nhấn <b>Space</b> hoặc <b>Enter</b>. Bấm vào ô lệnh để chép, bấm sao để ghim lệnh hay dùng lên đầu trang. Tổng cộng <b>' + ALL.length + '</b> mục trong <b>' + G.length + '</b> nhóm.';
+
+  $('#chips').innerHTML = G.map(function (g) {
+    return '<button class="chip" type="button" data-jump="' + g.id + '" style="--h:' + g.h + '"><i style="--h:' + g.h + '"></i>' + esc(g.name) + '</button>';
+  }).join('');
+
+  function rowHTML(r) {
+    var on = st.pins.indexOf(r.id) >= 0;
+    var copyVal = r.key.split(' / ')[0];
+    var k = r.plain
+      ? '<span class="k plain">' + esc(r.key) + '</span>'
+      : '<button class="k" type="button" data-copy="' + esc(copyVal) + '" title="Bấm để chép lệnh">' + esc(r.key) + '</button>';
+    return '<div class="row">' + k +
+      '<span class="c">' + esc(r.cmd) + '</span>' +
+      '<span class="d">' + esc(r.desc) + '</span>' +
+      '<button class="star' + (on ? ' on' : '') + '" type="button" data-pin="' + r.id + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Bỏ ghim ' : 'Ghim ') + esc(r.key) + '">' + STAR + '</button></div>';
+  }
+
+  function groupHTML(g, items, forceOpen) {
+    var open = forceOpen || st.open.has(g.id);
+    var kw = Math.min(15, Math.max.apply(null, items.map(function (r) { return r.key.length; }).concat([3])));
+    var kwm = Math.min(9, kw);
+    return '<section class="grp" id="g-' + g.id + '" style="--h:' + g.h + ';--kw:' + kw + 'ch;--kwm:' + kwm + 'ch">' +
+      '<h2><button class="gh" type="button" data-toggle="' + g.id + '" aria-expanded="' + open + '" aria-controls="b-' + g.id + '">' +
+      CARET + '<span class="dot"></span><span class="gname">' + esc(g.name) + '</span><span class="cnt">' + items.length + '</span></button></h2>' +
+      '<div class="gb" id="b-' + g.id + '"' + (open ? '' : ' hidden') + '>' +
+      (g.note && !st.q ? '<p class="note">' + esc(g.note) + '</p>' : '') +
+      '<div class="rows">' + items.map(rowHTML).join('') + '</div></div></section>';
+  }
+
+  function render(focusSel) {
+    var terms = norm(st.q).split(/\s+/).filter(Boolean);
+    var match = function (r) { return terms.every(function (t) { return r.hay.indexOf(t) >= 0; }); };
+    var html = '', shown = 0;
+
+    var pinned = st.pins.map(function (id) { return byId[id]; }).filter(function (r) { return r && match(r); });
+    if (pinned.length) {
+      html += groupHTML({ id: 'pins', name: 'Ghim của bạn', h: 45 }, pinned, !!terms.length);
+    }
+    G.forEach(function (g) {
+      var items = terms.length ? g.items.filter(match) : g.items;
+      if (!items.length) return;
+      shown += items.length;
+      html += groupHTML(g, items, !!terms.length);
+    });
+    $('#list').innerHTML = html || '<p class="empty">Không có lệnh nào khớp "' + esc(st.q) + '". Thử gõ tên lệnh tiếng Anh (offset, trim) hoặc từ khóa tiếng Việt không dấu (kich thuoc, layer).</p>';
+    $('#meta').textContent = terms.length ? 'Tìm thấy ' + shown + ' / ' + ALL.length + ' mục' : '';
+    if (focusSel) { var el = document.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 1600);
+  }
+  function copy(text) {
+    var fallback = function () { toast('Gõ: ' + text); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('Đã chép: ' + text); }, fallback);
+        return;
+      }
+    } catch (e) {}
+    fallback();
+  }
+
+  $('#list').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.copy) { copy(b.dataset.copy); return; }
+    if (b.dataset.pin) {
+      var id = b.dataset.pin, i = st.pins.indexOf(id);
+      if (i >= 0) st.pins.splice(i, 1); else st.pins.unshift(id);
+      save();
+      render('[data-pin="' + id + '"]');
+      return;
+    }
+    if (b.dataset.toggle) {
+      var gid = b.dataset.toggle;
+      if (st.q) return;
+      if (st.open.has(gid)) st.open.delete(gid); else st.open.add(gid);
+      save();
+      render('[data-toggle="' + gid + '"]');
+    }
+  });
+
+  $('#chips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-jump]');
+    if (!b) return;
+    var gid = b.dataset.jump;
+    st.open.add(gid);
+    if (st.q) { st.q = ''; $('#q').value = ''; }
+    save();
+    render();
+    var el = document.getElementById('g-' + gid);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('#q').addEventListener('input', function (e) { st.q = e.target.value; render(); });
+  $('#q').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && st.q) { st.q = ''; e.target.value = ''; render(); }
+  });
+  $('#open-all').addEventListener('click', function () {
+    st.open = new Set(G.map(function (g) { return g.id; })); save(); render();
+  });
+  $('#close-all').addEventListener('click', function () {
+    st.open = new Set(); save(); render();
+  });
+
+  render();
+})();
+</script>
+
+</body></html>
