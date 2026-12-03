@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiếng Hoa 5 Phút Mỗi Ngày — Ngày 10, 11, 12 (HTML Roll)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF8F5;
+      color: #1C1917;
+    }
+    .hanzi {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+    .tian-zi-ge {
+      background-color: #FFFDF9;
+      background-image:
+        linear-gradient(to right, transparent 49.5%, rgba(200, 62, 43, 0.22) 49.5%, rgba(200, 62, 43, 0.22) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(200, 62, 43, 0.22) 49.5%, rgba(200, 62, 43, 0.22) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom right, transparent 49.7%, rgba(200, 62, 43, 0.12) 49.7%, rgba(200, 62, 43, 0.12) 50.3%, transparent 50.3%),
+        linear-gradient(to top right, transparent 49.7%, rgba(200, 62, 43, 0.12) 49.7%, rgba(200, 62, 43, 0.12) 50.3%, transparent 50.3%);
+    }
+    canvas.draw-pad {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .step-badge {
+      background: linear-gradient(135deg, #C83E2B 0%, #A93222 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-200 selection:text-stone-900">
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-stone-200/80 bg-[#FAF8F5]/95 backdrop-blur">
+    <div class="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="hanzi flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C83E2B] text-lg font-bold text-white shadow-sm">
+          汉
+        </span>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-bold text-stone-900 sm:text-base">Tiếng Hoa 5 Phút</h1>
+          <p class="truncate text-xs text-stone-500">Cụm Ngày 10–11–12 · 2 từ/ngày</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-roadmap" type="button" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 transition">
+          Lộ trình 30 ngày
+        </button>
+        <div class="flex items-center rounded-lg border border-stone-300 bg-white p-0.5 text-xs font-medium">
+          <button type="button" data-day="10" class="day-tab rounded-md px-2 py-1 transition">N10</button>
+          <button type="button" data-day="11" class="day-tab rounded-md px-2 py-1 transition">N11</button>
+          <button type="button" data-day="12" class="day-tab rounded-md px-2 py-1 transition">N12</button>
+        </div>
+      </div>
+    </div>
+    <!-- 5-Minute Scroll Progress Bar -->
+    <div class="h-1 w-full bg-stone-200">
+      <div id="scroll-progress" class="h-full w-0 bg-[#C83E2B] transition-all duration-150"></div>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Roll -->
+  <main class="mx-auto max-w-2xl px-4 pb-20 pt-6 space-y-8">
+    <!-- Hero / Day Header -->
+    <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="lesson-badge" class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+          Ngày 10 / 30 · ~5 phút
+        </span>
+        <span id="lesson-status-pill" class="inline-flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">
+          Chưa hoàn thành
+        </span>
+      </div>
+      <h2 id="lesson-title" class="mt-3 text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
+        Thời gian cơ bản: Hôm nay (Nay &amp; Ngày)
+      </h2>
+      <p id="lesson-subtitle" class="mt-1.5 text-sm leading-relaxed text-stone-600">
+        Cuộn xuống theo từng bước: ôn lại các từ cũ theo chu kỳ ngắt quãng, học 2 từ mới, tập viết và ghép câu giao tiếp.
+      </p>
+
+      <!-- Voice Status Notice -->
+      <div id="voice-status" class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-stone-50 px-3.5 py-2.5 text-xs text-stone-600 border border-stone-200/70">
+        <span id="voice-status-text">Âm mẫu tiếng Trung (zh-CN) sẵn sàng. Nhấn nút loa ở mỗi thẻ để nghe.</span>
+        <button id="btn-test-voice" type="button" class="shrink-0 rounded-lg bg-stone-800 px-2.5 py-1 font-medium text-white hover:bg-stone-700 transition">
+          Thử loa
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 1: Spaced Repetition Review (Lặp lại ngắt quãng) -->
+    <section id="sec-srs" class="space-y-3">
+      <div class="flex items-center gap-2.5">
+        <span class="step-badge flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white">1</span>
+        <div>
+          <h3 class="text-base font-bold text-stone-900">Ôn tập ngắt quãng (1 phút)</h3>
+          <p id="srs-desc" class="text-xs text-stone-500">Nhớ lại nghĩa và cách đọc trước khi bấm 'Hiện đáp án', sau đó tự chấm mức độ nhớ</p>
+        </div>
+      </div>
+
+      <div id="srs-container" class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- STEP 2: 2 New Words + Pronounce + Mnemonics + Interactive Writing -->
+    <section id="sec-words" class="space-y-4">
+      <div class="flex items-center gap-2.5">
+        <span class="step-badge flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white">2</span>
+        <div>
+          <h3 class="text-base font-bold text-stone-900">2 Từ mới hôm nay: Nghe, Nhớ &amp; Tập viết (2.5 phút)</h3>
+          <p class="text-xs text-stone-500">Nghe âm mẫu chuẩn &amp; chậm, đọc mẹo nhớ bộ thủ, rồi dùng tay/chuột viết ngay vào ô lưới</p>
+        </div>
+      </div>
+
+      <div id="words-container" class="space-y-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- STEP 3: Full Sentences in Context -->
+    <section id="sec-sentences" class="space-y-3">
+      <div class="flex items-center gap-2.5">
+        <span class="step-badge flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white">3</span>
+        <div>
+          <h3 class="text-base font-bold text-stone-900">Ghép thành câu giao tiếp (1 phút)</h3>
+          <p class="text-xs text-stone-500">Nghe cả câu và nói nhẩm theo để phản xạ tự nhiên</p>
+        </div>
+      </div>
+
+      <div id="sentences-container" class="space-y-3">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- STEP 4: 30-Second Quick Check & Complete -->
+    <section id="sec-quiz" class="space-y-3">
+      <div class="flex items-center gap-2.5">
+        <span class="step-badge flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white">4</span>
+        <div>
+          <h3 class="text-base font-bold text-stone-900">Kiểm tra nhanh 30 giây</h3>
+          <p class="text-xs text-stone-500">Chốt lại 2 từ vừa học trước khi kết thúc bài 5 phút</p>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm space-y-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Footer Completion CTA -->
+    <section class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-center space-y-3">
+      <p id="complete-summary" class="text-sm font-medium text-emerald-950">
+        Đã sẵn sàng? Đánh dấu hoàn thành để lưu 2 từ hôm nay vào lịch lặp lại ngắt quãng!
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btn-complete-day" type="button" class="rounded-xl bg-[#1F6E58] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition">
+          Hoàn thành bài hôm nay (5/5 phút)
+        </button>
+        <button id="btn-next-day" type="button" class="hidden rounded-xl border border-emerald-700 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 transition">
+          Chuyển sang Ngày tiếp theo →
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 30-Day Roadmap Modal -->
+  <div id="roadmap-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 p-4 backdrop-blur-xs">
+    <div class="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-stone-900">Lộ trình 30 ngày · 60 từ cốt lõi</h3>
+          <p class="text-xs text-stone-500">Bạn đang ở Cụm Ngày 10–11–12 (Tuần 2: Thời gian &amp; Hỏi giờ)</p>
+        </div>
+        <button id="btn-close-roadmap" type="button" class="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-800">
+          ✕
+        </button>
+      </div>
+      <div id="roadmap-body" class="mt-4 space-y-4 text-sm">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-xl bg-stone-900 px-4 py-2.5 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200">
+    Đã lưu tiến độ!
+  </div>
+
+  <script>
+    // =========================================================================
+    // PREVIOUS WORDS ARCHIVE (Days 1–9) for Spaced Repetition
+    // =========================================================================
+    const ARCHIVE_WORDS = {
+      1: [
+        { id: "ni", hanzi: "你", pinyin: "nǐ", meaning: "Bạn / Anh / Chị", fromDay: 1 },
+        { id: "hao", hanzi: "好", pinyin: "hǎo", meaning: "Tốt / Khỏe / Hay", fromDay: 1 }
+      ],
+      2: [
+        { id: "wo", hanzi: "我", pinyin: "wǒ", meaning: "Tôi / Mình", fromDay: 2 },
+        { id: "shi", hanzi: "是", pinyin: "shì", meaning: "Là / Đúng", fromDay: 2 }
+      ],
+      3: [
+        { id: "xie", hanzi: "谢", pinyin: "xiè", meaning: "Cảm ơn (谢谢 xièxie)", fromDay: 3 },
+        { id: "bu", hanzi: "不", pinyin: "bù", meaning: "Không", fromDay: 3 }
+      ],
+      4: [
+        { id: "ta", hanzi: "他", pinyin: "tā", meaning: "Anh ấy / Ông ấy", fromDay: 4 },
+        { id: "men", hanzi: "们", pinyin: "men", meaning: "Chúng / Các (số nhiều)", fromDay: 4 }
+      ],
+      5: [
+        { id: "jiao", hanzi: "叫", pinyin: "jiào", meaning: "Tên là / Gọi là", fromDay: 5 },
+        { id: "shen", hanzi: "什", pinyin: "shén", meaning: "Gì (trong 什么 shénme)", fromDay: 5 }
+      ],
+      6: [
+        { id: "me", hanzi: "么", pinyin: "me", meaning: "Gì / Sao (trong 什么)", fromDay: 6 },
+        { id: "ma", hanzi: "吗", pinyin: "ma", meaning: "Không? (cuối câu hỏi)", fromDay: 6 }
+      ],
+      7: [
+        { id: "zai", hanzi: "再", pinyin: "zài", meaning: "Lại / Một lần nữa (再见 tạm biệt)", fromDay: 7 },
+        { id: "jian", hanzi: "见", pinyin: "jiàn", meaning: "Gặp / Thấy", fromDay: 7 }
+      ],
+      8: [
+        { id: "yi", hanzi: "一", pinyin: "yī", meaning: "Số 1 (Một)", fromDay: 8 },
+        { id: "er", hanzi: "二", pinyin: "èr", meaning: "Số 2 (Hai)", fromDay: 8 }
+      ],
+      9: [
+        { id: "san", hanzi: "三", pinyin: "sān", meaning: "Số 3 (Ba)", fromDay: 9 },
+        { id: "shi_num", hanzi: "十", pinyin: "shí", meaning: "Số 10 (Mười)", fromDay: 9 }
+      ]
+    };
+
+    // =========================================================================
+    // LESSONS: DAYS 10, 11, 12
+    // =========================================================================
+    const LESSONS = {
+      10: {
+        day: 10,
+        title: "Thời gian cơ bản: Hôm nay (Nay & Ngày)",
+        subtitle: "Ôn lại từ Ngày 9 (1 ngày), Ngày 7 (3 ngày) và Ngày 3 (7 ngày), rồi học 2 chữ ghép thành 'Hôm nay' (今天).",
+        srsRefs: [
+          { fromDay: 9, cycleLabel: "Ôn lại sau 1 ngày" },
+          { fromDay: 7, cycleLabel: "Ôn lại sau 3 ngày" },
+          { fromDay: 3, cycleLabel: "Ôn lại sau 7 ngày" }
+        ],
+        words: [
+          {
+            id: "jin",
+            hanzi: "今",
+            pinyin: "jīn",
+            toneLabel: "Thanh 1",
+            meaning: "Nay / Hiện tại (trong 今天 hôm nay, 今年 năm nay)",
+            pronounceTip: "Âm 'j' đọc nhẹ như 'ch' (đầu lưỡi chạm chân răng dưới), ghép với 'in' thành 'chin' đọc cao và ngang đều ở thanh 1.",
+            mnemonic: "Phía trên là mái nhà hình chữ Nhân (人), phía dưới là nét chấm và nét gập như đồng hồ đang điểm. Mẹo nhớ: 'Ngay dưới mái nhà (人) lúc này → HIỆN TẠI / NAY!'",
+            strokes: [
+              "1. Phẩy dài sang trái từ đỉnh (丿 - mái trái)",
+              "2. Mác dài sang phải (㇏ - mái phải)",
+              "3. Chấm nhỏ ở giữa bên dưới mái (丶)",
+              "4. Ngang gập phẩy xuống dưới (㇇)"
+            ],
+            strokeCount: 4
+          },
+          {
+            id: "tian",
+            hanzi: "天",
+            pinyin: "tiān",
+            toneLabel: "Thanh 1",
+            meaning: "Trời / Ngày (trong 今天 hôm nay)",
+            pronounceTip: "Âm 't' bật hơi nhẹ (như 'th'), ghép với 'ian' thành 'thiên' (gần như 'tiên' nhưng có hơi bật), thanh 1 đọc cao ngang đều.",
+            mnemonic: "Chữ Đại (大 = người dang tay) đội thêm một nét ngang (一) ở trên đầu. Mẹo nhớ: 'Trên đầu con người (大) có bầu TRỜI (一) → TRỜI / NGÀY!'",
+            strokes: [
+              "1. Nét ngang ngắn ở trên cùng (一)",
+              "2. Nét ngang dài hơn ở dưới (一)",
+              "3. Phẩy cong từ giữa đỉnh xuống trái (丿)",
+              "4. Mác kéo dài sang phải (㇏)"
+            ],
+            strokeCount: 4
+          }
+        ],
+        sentences: [
+          {
+            hanzi: "今天很好！",
+            pinyin: "Jīntiān hěn hǎo!",
+            vi: "Hôm nay rất tốt!",
+            note: "Ghép 今天 (hôm nay) + 好 (Ngày 1). Dùng khen thời tiết hoặc một ngày tuyệt vời."
+          },
+          {
+            hanzi: "今天见！",
+            pinyin: "Jīntiān jiàn!",
+            vi: "Hôm nay gặp nhé!",
+            note: "Ghép 今天 (Ngày 10) + 见 (Ngày 7) — hẹn gặp trong ngày hôm nay."
+          },
+          {
+            hanzi: "今天十二号。",
+            pinyin: "Jīntiān shí'èr hào.",
+            vi: "Hôm nay là ngày 12.",
+            note: "Ôn lại số 12 (十二 - Ngày 8 & 9). Trong văn nói, thêm '号 (hào)' sau số để nói ngày trong tháng!"
+          },
+          {
+            hanzi: "今天好吗？",
+            pinyin: "Jīntiān hǎo ma?",
+            vi: "Hôm nay ổn không? / Hôm nay khỏe không?",
+            note: "Ghép 今天 (N10) + 好 (N1) + 吗 (N6)."
+          }
+        ],
+        quiz: [
+          {
+            question: "Nghe âm mẫu và chọn nghĩa đúng:",
+            speakText: "今天",
+            options: [
+              { label: "Hôm nay", correct: true },
+              { label: "Tạm biệt", correct: false },
+              { label: "Cảm ơn", correct: false }
+            ]
+          },
+          {
+            question: "Chữ '天' (trời / ngày) có mấy nét viết?",
+            speakText: "天",
+            options: [
+              { label: "4 nét", correct: true },
+              { label: "2 nét", correct: false },
+              { label: "6 nét", correct: false }
+            ]
+          }
+        ]
+      },
+
+      11: {
+        day: 11,
+        title: "Thời gian nối tiếp: Ngày mai & Năm",
+        subtitle: "Ôn lại từ Ngày 10 (1 ngày), Ngày 8 (3 ngày) và Ngày 4 (7 ngày), rồi học 'Mai' (明) và 'Năm' (年) để nói Ngày mai, Năm nay, Năm sau.",
+        srsRefs: [
+          { fromDay: 10, cycleLabel: "Ôn lại sau 1 ngày" },
+          { fromDay: 8, cycleLabel: "Ôn lại sau 3 ngày" },
+          { fromDay: 4, cycleLabel: "Ôn lại sau 7 ngày" }
+        ],
+        words: [
+          {
+            id: "ming",
+            hanzi: "明",
+            pinyin: "míng",
+            toneLabel: "Thanh 2",
+            meaning: "Sáng / Rõ / Mai (trong 明天 ngày mai, 明年 năm sau)",
+            pronounceTip: "Đọc như 'míng' (thanh 2 đi lên giống dấu sắc: 'mính'). Chữ này đứng với 天 thành '明天 (míngtiān - ngày mai)', đứng với 年 thành '明年 (míngnián - năm sau)'.",
+            mnemonic: "Bên trái là chữ Nhật (日 = mặt trời), bên phải là chữ Nguyệt (月 = mặt trăng). Mẹo nhớ: 'Mặt trời (日) và mặt trăng (月) cùng tỏa sáng → SÁNG SỦA / NGÀY MAI!'",
+            strokes: [
+              "1-4. Chữ Nhật (日) bên trái: sổ trái, ngang gập, ngang giữa, ngang đáy",
+              "5. Phẩy dài xuống trái (丿 - bắt đầu chữ Nguyệt)",
+              "6. Ngang gập móc (𠃌)",
+              "7. Ngang trên bên trong (一)",
+              "8. Ngang dưới bên trong (一 - hoàn thành chữ Nguyệt 月)"
+            ],
+            strokeCount: 8
+          },
+          {
+            id: "nian",
+            hanzi: "年",
+            pinyin: "nián",
+            toneLabel: "Thanh 2",
+            meaning: "Năm (trong 今年 năm nay, 明年 năm sau)",
+            pronounceTip: "Đọc gần như 'niến' (thanh 2 đi lên từ thấp lên cao). Ghép ngay với số: 一年 (1 năm), 二年 (2 năm), 三年 (3 năm), 十年 (10 năm)!",
+            mnemonic: "Trên có nét phẩy và nét ngang giống mái che mùa màng, giữa có nét sổ thẳng xuyên qua các tầng. Mẹo nhớ: 'Người nông dân thu hoạch lúa qua từng mùa → MỘT NĂM!'",
+            strokes: [
+              "1. Phẩy ngắn góc trên trái (丿)",
+              "2. Ngang dài ở trên (一)",
+              "3. Ngang ngắn ở giữa (一)",
+              "4. Sổ ngắn bên trái (丨)",
+              "5. Ngang dài ở dưới (一)",
+              "6. Sổ thẳng dài chính giữa từ trên xuống (丨)"
+            ],
+            strokeCount: 6
+          }
+        ],
+        sentences: [
+          {
+            hanzi: "明天见！",
+            pinyin: "Míngtiān jiàn!",
+            vi: "Ngày mai gặp nhé! (Hẹn mai gặp!)",
+            note: "Câu tạm biệt cực kỳ phổ biến giữa đồng nghiệp và bạn bè: 明 (N11) + 天 (N10) + 见 (N7)."
+          },
+          {
+            hanzi: "今年，明年。",
+            pinyin: "Jīnnián, míngnián.",
+            vi: "Năm nay, năm sau.",
+            note: "Chỉ cần ghép 今/明 (nay/mai) với 天 (ngày) hoặc 年 (năm) là ra ngay 4 từ thời gian!"
+          },
+          {
+            hanzi: "今天不是，明天是。",
+            pinyin: "Jīntiān bú shì, míngtiān shì.",
+            vi: "Hôm nay không phải, ngày mai mới phải.",
+            note: "Ghép các từ Ngày 2, 3, 10, 11 để xác nhận lịch hẹn."
+          },
+          {
+            hanzi: "一年、三年、十年。",
+            pinyin: "Yì nián, sān nián, shí nián.",
+            vi: "1 năm, 3 năm, 10 năm.",
+            note: "Nhớ biến âm: '一 (yī)' đứng trước thanh 2 'nián' đọc là 'yì' (thanh 4)."
+          }
+        ],
+        quiz: [
+          {
+            question: "Nghe âm mẫu và chọn nghĩa đúng:",
+            speakText: "明天见",
+            options: [
+              { label: "Ngày mai gặp nhé!", correct: true },
+              { label: "Hôm nay rất tốt!", correct: false },
+              { label: "Năm nay 10 tuổi!", correct: false }
+            ]
+          },
+          {
+            question: "Chữ '明' (sáng / mai) được ghép từ hai bộ nào?",
+            speakText: "明",
+            options: [
+              { label: "Nhật (日 - mặt trời) + Nguyệt (月 - mặt trăng)", correct: true },
+              { label: "Nhân (亻 - người) + Môn (门 - cửa)", correct: false },
+              { label: "Khẩu (口 - miệng) + Mã (马 - ngựa)", correct: false }
+            ]
+          }
+        ]
+      },
+
+      12: {
+        day: 12,
+        title: "Hỏi giờ & Số lượng: Mấy & Giờ",
+        subtitle: "Ôn lại từ Ngày 11 (1 ngày), Ngày 9 (3 ngày) và Ngày 5 (7 ngày), rồi học 'Mấy' (几) và 'Giờ' (点) để hỏi và nói giờ giấc.",
+        srsRefs: [
+          { fromDay: 11, cycleLabel: "Ôn lại sau 1 ngày" },
+          { fromDay: 9, cycleLabel: "Ôn lại sau 3 ngày" },
+          { fromDay: 5, cycleLabel: "Ôn lại sau 7 ngày" }
+        ],
+        words: [
+          {
+            id: "ji",
+            hanzi: "几",
+            pinyin: "jǐ",
+            toneLabel: "Thanh 3",
+            meaning: "Mấy (dùng hỏi số ít dưới 10: mấy giờ, mấy cái)",
+            pronounceTip: "Âm 'j' đọc nhẹ như 'ch' (đầu lưỡi chạm chân răng dưới), ghép với 'i' thành 'chỉ' (hạ giọng trầm xuống ở thanh 3).",
+            mnemonic: "Chỉ có 2 nét giống hình một cái bàn nhỏ có 2 chân cong. Mẹo nhớ: 'Trên cái bàn nhỏ có MẤY món đồ?'",
+            strokes: [
+              "1. Phẩy cong từ trên xuống trái (丿)",
+              "2. Ngang gập cong móc sang phải (⺄)"
+            ],
+            strokeCount: 2
+          },
+          {
+            id: "dian",
+            hanzi: "点",
+            pinyin: "diǎn",
+            toneLabel: "Thanh 3",
+            meaning: "Giờ (đồng hồ) / Chấm / Một chút",
+            pronounceTip: "Đọc gần như 'tiển' (nhưng chữ 'd' không bật hơi), hạ giọng trầm ở thanh 3. Khi ghép '几点 (jǐ diǎn)', hai thanh 3 đi liền nhau nên đọc thành 'jí diǎn'!",
+            mnemonic: "Phía trên là chữ Chiêm (占 = xem quẻ), phía dưới có 4 dấu chấm lửa (灬). Mẹo nhớ: 'Nhìn 4 chấm (灬) trên mặt đồng hồ → MẤY GIỜ (点)?'",
+            strokes: [
+              "1. Sổ thẳng ngắn ở trên (丨)",
+              "2. Ngang ngắn sang phải (一)",
+              "3-5. Bộ Khẩu ở giữa (口: sổ, ngang gập, ngang đáy)",
+              "6-9. Bốn nét chấm lửa ở đáy (灬: chấm trái, chấm giữa-trái, chấm giữa-phải, chấm phải)"
+            ],
+            strokeCount: 9
+          }
+        ],
+        sentences: [
+          {
+            hanzi: "几点？",
+            pinyin: "Jǐ diǎn? (đọc là: Jí diǎn?)",
+            vi: "Mấy giờ rồi?",
+            note: "Hai thanh 3 đi liền nhau nên 'jǐ' biến thành 'jí'. Câu hỏi giờ ngắn gọn nhất!"
+          },
+          {
+            hanzi: "十点。",
+            pinyin: "Shí diǎn.",
+            vi: "10 giờ.",
+            note: "Chỉ cần đặt số (一, 二, 三, 十...) trước '点 (diǎn)' là nói được giờ!"
+          },
+          {
+            hanzi: "十二点！",
+            pinyin: "Shí'èr diǎn!",
+            vi: "12 giờ!",
+            note: "Ghép số 12 (十二 - N8 & 9) + 点 (N12)."
+          },
+          {
+            hanzi: "明天三点见！",
+            pinyin: "Míngtiān sān diǎn jiàn!",
+            vi: "Ngày mai 3 giờ gặp nhé!",
+            note: "Tổng hợp cực đỉnh: 明天 (N11) + 三 (N9) + 点 (N12) + 见 (N7)!"
+          }
+        ],
+        quiz: [
+          {
+            question: "Nghe âm mẫu và chọn nghĩa đúng:",
+            speakText: "明天三点见",
+            options: [
+              { label: "Ngày mai 3 giờ gặp nhé!", correct: true },
+              { label: "Hôm nay 12 giờ rồi!", correct: false },
+              { label: "Bạn tên là gì?", correct: false }
+            ]
+          },
+          {
+            question: "Hỏi 'Mấy giờ?' trong tiếng Hoa nói thế nào?",
+            speakText: "几点",
+            options: [
+              { label: "几点？ (Jǐ diǎn?)", correct: true },
+              { label: "什么？ (Shénme?)", correct: false },
+              { label: "今天？ (Jīntiān?)", correct: false }
+            ]
+          }
+        ]
+      }
+    };
+
+    const ROADMAP = [
+      {
+        week: "Tuần 1 (Ngày 1–7): Chào hỏi, Xưng hô & Lịch sự",
+        goal: "Chào hỏi, cảm ơn, hỏi tên, đặt câu hỏi Có/Không, tạm biệt.",
+        days: [
+          "N1: 你, 好 ✓",
+          "N2: 我, 是 ✓",
+          "N3: 谢, 不 ✓",
+          "N4: 他, 们 ✓",
+          "N5: 叫, 什 ✓",
+          "N6: 么, 吗 ✓",
+          "N7: 再, 见 ✓"
+        ]
+      },
+      {
+        week: "Tuần 2 (Ngày 8–14): Số đếm, Thời gian & Hỏi đáp",
+        goal: "Đếm số, hỏi giờ, nói hôm nay/ngày mai, năm nay/năm sau.",
+        days: [
+          "N8: 一 (1), 二 (2) ✓",
+          "N9: 三 (3), 十 (10) ✓",
+          "N10: 今 (nay), 天 (ngày) (Đang học)",
+          "N11: 明 (mai), 年 (năm) (Đang học)",
+          "N12: 几 (mấy), 点 (giờ) (Đang học)",
+          "N13: 有 (có), 没 (không có)",
+          "N14: 这 (này), 那 (kia)"
+        ]
+      },
+      {
+        week: "Tuần 3 (Ngày 15–21): Ăn uống, Mua sắm & Giá cả",
+        goal: "Gọi đồ ăn, uống nước/trà, hỏi giá bao nhiêu tiền.",
+        days: [
+          "N15: 吃 (ăn), 喝 (uống)",
+          "N16: 水 (nước), 茶 (trà)",
+          "N17: 饭 (cơm), 菜 (món ăn)",
+          "N18: 买 (mua), 钱 (tiền)",
+          "N19: 多 (nhiều), 少 (ít)",
+          "N20: 要 (muốn), 给 (cho)",
+          "N21: 太 (quá), 贵 (đắt)"
+        ]
+      },
+      {
+        week: "Tuần 4 (Ngày 22–30): Đi lại, Hỏi đường & Sinh hoạt",
+        goal: "Hỏi đường đi đâu, ở đâu, thích/làm việc gì.",
+        days: [
+          "N22: 去 (đi), 来 (đến)",
+          "N23: 在 (ở tại), 哪 (đâu)",
+          "N24: 家 (nhà), 里 (bên trong)",
+          "N25: 看 (xem), 听 (nghe)",
+          "N26: 说 (nói), 写 (viết)",
+          "N27: 工 (công), 作 (việc)",
+          "N28: 喜 (thích), 欢 (vui)",
+          "N29: 爱 (yêu), 会 (biết/sẽ)",
+          "N30: Ôn tổng hợp 60 từ & Hội thoại thực chiến"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let currentDay = 10;
+    let progress = { completedDays: [1, 2, 3, 4, 5, 6, 7, 8, 9], srsRatings: {}, quizAnswers: {} };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem("zh_5min_progress_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          progress = {
+            completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [1, 2, 3, 4, 5, 6, 7, 8, 9],
+            srsRatings: parsed.srsRatings || {},
+            quizAnswers: parsed.quizAnswers || {}
+          };
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem("zh_5min_progress_v1", JSON.stringify(progress));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-4");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    // =========================================================================
+    // CHINESE AUDIO (Web Speech API zh-CN)
+    // =========================================================================
+    let selectedZhVoice = null;
+
+    function detectZhVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      selectedZhVoice =
+        voices.find(v => v.lang.toLowerCase() === "zh-cn") ||
+        voices.find(v => v.lang.toLowerCase().startsWith("zh-")) ||
+        voices.find(v => v.lang.toLowerCase().includes("zh")) ||
+        null;
+
+      const statusEl = document.getElementById("voice-status-text");
+      if (statusEl) {
+        if (selectedZhVoice) {
+          statusEl.textContent = `Âm mẫu chuẩn (${selectedZhVoice.lang}) đã sẵn sàng. Nhấn biểu tượng loa để nghe.`;
+        } else if (voices.length > 0) {
+          statusEl.textContent = "Thiết bị chưa cài gói giọng zh-CN; hệ thống sẽ cố gắng đọc với mã tiếng Trung.";
+        }
+      }
+      return selectedZhVoice;
+    }
+
+    if ("speechSynthesis" in window) {
+      detectZhVoice();
+      window.speechSynthesis.onvoiceschanged = detectZhVoice;
+    }
+
+    function speakChinese(text, rate = 0.95) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Trình duyệt này không hỗ trợ phát âm tự động.");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "zh-CN";
+        utter.rate = rate;
+        if (selectedZhVoice) utter.voice = selectedZhVoice;
+        utter.onerror = () => {
+          showToast("Không phát được âm thanh trên thiết bị này.");
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast("Không thể khởi tạo âm thanh.");
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE WRITING CANVAS (Tian Zi Ge)
+    // =========================================================================
+    function initCanvasPad(canvasId, guideChar, clearBtnId, toggleGuideBtnId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let drawing = false;
+      let showGuide = true;
+      let strokes = [];
+      let currentStroke = [];
+
+      function resizeAndRedraw() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const size = Math.min(rect.width || 200, 220);
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redraw(size);
+      }
+
+      function redraw(size) {
+        ctx.clearRect(0, 0, size, size);
+        if (showGuide) {
+          ctx.save();
+          ctx.font = `500 ${size * 0.72}px "Noto Sans SC", "PingFang SC", sans-serif`;
+          ctx.fillStyle = "rgba(28, 25, 23, 0.12)";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(guideChar, size / 2, size / 2 + size * 0.03);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.strokeStyle = "#1C1917";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (const s of strokes) {
+          if (s.length < 2) continue;
+          ctx.beginPath();
+          ctx.moveTo(s[0].x, s[0].y);
+          for (let i = 1; i < s.length; i++) {
+            ctx.lineTo(s[i].x, s[i].y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        drawing = true;
+        currentStroke = [getPos(e)];
+        strokes.push(currentStroke);
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        currentStroke.push(getPos(e));
+        const size = canvas.getBoundingClientRect().width || 200;
+        redraw(size);
+      }
+
+      function endDraw() {
+        drawing = false;
+      }
+
+      canvas.addEventListener("mousedown", startDraw);
+      canvas.addEventListener("mousemove", moveDraw);
+      window.addEventListener("mouseup", endDraw);
+
+      canvas.addEventListener("touchstart", startDraw, { passive: false });
+      canvas.addEventListener("touchmove", moveDraw, { passive: false });
+      canvas.addEventListener("touchend", endDraw);
+
+      const clearBtn = document.getElementById(clearBtnId);
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          strokes = [];
+          const size = canvas.getBoundingClientRect().width || 200;
+          redraw(size);
+        });
+      }
+
+      const toggleBtn = document.getElementById(toggleGuideBtnId);
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          showGuide = !showGuide;
+          toggleBtn.textContent = showGuide ? "Ẩn chữ mờ" : "Hiện chữ mờ";
+          const size = canvas.getBoundingClientRect().width || 200;
+          redraw(size);
+        });
+      }
+
+      resizeAndRedraw();
+    }
+
+    // =========================================================================
+    // RENDER LESSON
+    // =========================================================================
+    function getSrsWordsForDay(dayNum) {
+      const lesson = LESSONS[dayNum];
+      const list = [];
+      (lesson.srsRefs || []).forEach(ref => {
+        const prevDay = ref.fromDay;
+        let sourceWords = [];
+        if (ARCHIVE_WORDS[prevDay]) {
+          sourceWords = ARCHIVE_WORDS[prevDay];
+        } else if (LESSONS[prevDay]) {
+          sourceWords = LESSONS[prevDay].words.map(w => ({
+            id: w.id,
+            hanzi: w.hanzi,
+            pinyin: w.pinyin,
+            meaning: w.meaning,
+            fromDay: prevDay
+          }));
+        }
+        sourceWords.forEach(w => {
+          list.push({ ...w, cycleLabel: ref.cycleLabel });
+        });
+      });
+      return list;
+    }
+
+    function renderLesson(dayNum) {
+      currentDay = dayNum;
+      const lesson = LESSONS[dayNum];
+      if (!lesson) return;
+
+      document.querySelectorAll(".day-tab").forEach(btn => {
+        const d = Number(btn.dataset.day);
+        if (d === dayNum) {
+          btn.classList.add("bg-[#C83E2B]", "text-white");
+          btn.classList.remove("text-stone-600", "hover:bg-stone-100");
+        } else {
+          btn.classList.remove("bg-[#C83E2B]", "text-white");
+          btn.classList.add("text-stone-600", "hover:bg-stone-100");
+        }
+      });
+
+      document.getElementById("lesson-badge").textContent = `Ngày ${lesson.day} / 30 · ~5 phút`;
+      document.getElementById("lesson-title").textContent = lesson.title;
+      document.getElementById("lesson-subtitle").textContent = lesson.subtitle;
+
+      const isDone = progress.completedDays.includes(dayNum);
+      const statusPill = document.getElementById("lesson-status-pill");
+      if (isDone) {
+        statusPill.textContent = "Đã hoàn thành ✓";
+        statusPill.className = "inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800";
+      } else {
+        statusPill.textContent = "Chưa hoàn thành";
+        statusPill.className = "inline-flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600";
+      }
+
+      // STEP 1: Spaced Repetition Review
+      const srsContainer = document.getElementById("srs-container");
+      const reviewWords = getSrsWordsForDay(dayNum);
+
+      srsContainer.innerHTML = `
+        <div class="space-y-3">
+          ${reviewWords.map(w => {
+            const ratingKey = `d${dayNum}_${w.id}`;
+            const rating = progress.srsRatings[ratingKey] || "";
+            return `
+              <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="hanzi flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-stone-200 text-2xl font-bold text-stone-900">${w.hanzi}</span>
+                    <div>
+                      <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500">Từ Ngày ${w.fromDay} · ${w.cycleLabel}</span>
+                      <div class="srs-answer hidden mt-0.5" id="srs-ans-${w.id}">
+                        <span class="text-sm font-bold text-[#C83E2B]">${w.pinyin}</span>
+                        <span class="text-sm text-stone-700"> — ${w.meaning}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-speak="${w.hanzi}" class="speak-btn rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100">🔊 Nghe</button>
+                    <button type="button" data-reveal="srs-ans-${w.id}" class="reveal-btn rounded-lg bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-stone-700">Hiện đáp án</button>
+                  </div>
+                </div>
+                <div class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-stone-200/70 pt-2.5">
+                  <span class="text-xs text-stone-500 mr-1">Mức độ nhớ:</span>
+                  <button type="button" data-srs-key="${ratingKey}" data-srs-val="good" class="srs-rate-btn rounded-md px-2 py-1 text-xs font-medium border transition ${rating === 'good' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'}">Nhớ rõ (7–14 ngày)</button>
+                  <button type="button" data-srs-key="${ratingKey}" data-srs-val="hard" class="srs-rate-btn rounded-md px-2 py-1 text-xs font-medium border transition ${rating === 'hard' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'}">Hơi quên (3 ngày)</button>
+                  <button type="button" data-srs-key="${ratingKey}" data-srs-val="again" class="srs-rate-btn rounded-md px-2 py-1 text-xs font-medium border transition ${rating === 'again' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'}">Quên rồi (Học lại)</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      // STEP 2: 2 New Words
+      const wordsContainer = document.getElementById("words-container");
+      wordsContainer.innerHTML = lesson.words.map((w, idx) => `
+        <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-4">
+            <div class="flex items-center gap-4">
+              <div class="hanzi flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-[#C83E2B]/25 bg-[#FAF8F5] text-5xl font-bold text-stone-900">
+                ${w.hanzi}
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-600">Từ ${idx + 1}/2</span>
+                  <span class="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">${w.toneLabel}</span>
+                </div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="text-2xl font-bold text-[#C83E2B]">${w.pinyin}</span>
+                </div>
+                <p class="text-sm font-semibold text-stone-800 mt-0.5">${w.meaning}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" data-speak="${w.hanzi}" data-rate="0.95" class="speak-btn inline-flex items-center gap-1.5 rounded-xl bg-[#C83E2B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#A93222] transition shadow-xs">
+                🔊 Nghe chuẩn
+              </button>
+              <button type="button" data-speak="${w.hanzi}" data-rate="0.55" class="speak-btn inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+                🐢 Chậm
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl bg-stone-50 p-3.5 border border-stone-200/70">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">Cách phát âm dễ hiểu</h4>
+              <p class="mt-1.5 text-xs leading-relaxed text-stone-700">${w.pronounceTip}</p>
+            </div>
+            <div class="rounded-xl bg-amber-50/70 p-3.5 border border-amber-200/60">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">Mẹo nhớ mặt chữ</h4>
+              <p class="mt-1.5 text-xs leading-relaxed text-stone-800">${w.mnemonic}</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-stone-200 bg-[#FAF8F5] p-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div class="flex-1 space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-stone-600">
+                  Thứ tự viết (${w.strokeCount} nét · Trái → Phải, Trên → Dưới)
+                </h4>
+                <ol class="space-y-1 text-xs text-stone-700">
+                  ${w.strokes.map(st => `<li class="leading-relaxed">${st}</li>`).join("")}
+                </ol>
+              </div>
+
+              <div class="flex flex-col items-center shrink-0">
+                <canvas id="pad-${w.id}" class="draw-pad tian-zi-ge h-[200px] w-[200px] rounded-xl border-2 border-stone-300 shadow-inner"></canvas>
+                <div class="mt-2 flex items-center gap-2">
+                  <button id="clear-${w.id}" type="button" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100">
+                    Xóa viết lại
+                  </button>
+                  <button id="guide-${w.id}" type="button" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100">
+                    Ẩn chữ mờ
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      lesson.words.forEach(w => {
+        initCanvasPad(`pad-${w.id}`, w.hanzi, `clear-${w.id}`, `guide-${w.id}`);
+      });
+
+      // STEP 3: Full Sentences
+      const sentencesContainer = document.getElementById("sentences-container");
+      sentencesContainer.innerHTML = lesson.sentences.map(s => `
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="hanzi text-xl font-bold text-stone-900">${s.hanzi}</div>
+              <div class="text-sm font-medium text-[#C83E2B] mt-0.5">${s.pinyin}</div>
+              <div class="text-sm font-semibold text-stone-800 mt-1">→ ${s.vi}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-speak="${s.hanzi}" data-rate="0.92" class="speak-btn rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-white hover:bg-stone-700 transition">
+                🔊 Nghe câu
+              </button>
+              <button type="button" data-speak="${s.hanzi}" data-rate="0.6" class="speak-btn rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 transition">
+                🐢
+              </button>
+            </div>
+          </div>
+          <p class="mt-2.5 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">${s.note}</p>
+        </div>
+      `).join("");
+
+      // STEP 4: Mini Quiz
+      const quizContainer = document.getElementById("quiz-container");
+      quizContainer.innerHTML = lesson.quiz.map((q, qIdx) => {
+        const key = `d${dayNum}_q${qIdx}`;
+        const savedChoice = progress.quizAnswers[key];
+        return `
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-sm font-semibold text-stone-900">Câu ${qIdx + 1}: ${q.question}</p>
+              <button type="button" data-speak="${q.speakText}" class="speak-btn rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100">
+                🔊 Nghe lại
+              </button>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              ${q.options.map((opt, oIdx) => {
+                let btnClass = "border-stone-200 bg-white text-stone-800 hover:bg-stone-50";
+                if (savedChoice !== undefined) {
+                  if (oIdx === savedChoice) {
+                    btnClass = opt.correct
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold"
+                      : "border-rose-400 bg-rose-50 text-rose-900";
+                  } else if (opt.correct) {
+                    btnClass = "border-emerald-400 bg-emerald-50/50 text-emerald-800";
+                  }
+                }
+                return `
+                  <button type="button" data-qidx="${qIdx}" data-oidx="${oIdx}" class="quiz-opt-btn flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm transition ${btnClass}">
+                    <span>${opt.label}</span>
+                    ${savedChoice !== undefined && oIdx === savedChoice ? `<span>${opt.correct ? "✓ Chính xác" : "✕ Thử lại"}</span>` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const completeBtn = document.getElementById("btn-complete-day");
+      const nextBtn = document.getElementById("btn-next-day");
+      const completeSummary = document.getElementById("complete-summary");
+
+      if (isDone) {
+        completeBtn.textContent = "Đã hoàn thành bài Ngày " + dayNum + " ✓";
+        completeSummary.textContent = "Tuyệt vời! 2 từ hôm nay đã được đưa vào danh sách lặp lại ngắt quãng cho các ngày tiếp theo.";
+        if (LESSONS[dayNum + 1]) {
+          nextBtn.classList.remove("hidden");
+        } else {
+          nextBtn.classList.add("hidden");
+        }
+      } else {
+        completeBtn.textContent = "Hoàn thành bài hôm nay (5/5 phút)";
+        completeSummary.textContent = "Đã sẵn sàng? Đánh dấu hoàn thành để lưu 2 từ hôm nay vào lịch lặp lại ngắt quãng!";
+        nextBtn.classList.add("hidden");
+      }
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      document.querySelectorAll(".speak-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const text = btn.dataset.speak;
+          const rate = parseFloat(btn.dataset.rate || "0.92");
+          speakChinese(text, rate);
+        });
+      });
+
+      document.querySelectorAll(".reveal-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.reveal);
+          if (target) {
+            target.classList.toggle("hidden");
+            btn.textContent = target.classList.contains("hidden") ? "Hiện đáp án" : "Ẩn đáp án";
+          }
+        });
+      });
+
+      document.querySelectorAll(".srs-rate-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.srsKey;
+          const val = btn.dataset.srsVal;
+          progress.srsRatings[key] = val;
+          saveProgress();
+          showToast("Đã cập nhật lịch ôn tập ngắt quãng!");
+          renderLesson(currentDay);
+        });
+      });
+
+      document.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qIdx = Number(btn.dataset.qidx);
+          const oIdx = Number(btn.dataset.oidx);
+          const key = `d${currentDay}_q${qIdx}`;
+          progress.quizAnswers[key] = oIdx;
+          saveProgress();
+          const isCorrect = LESSONS[currentDay].quiz[qIdx].options[oIdx].correct;
+          showToast(isCorrect ? "Chính xác! 🎉" : "Chưa đúng, nghe lại âm mẫu nhé!");
+          renderLesson(currentDay);
+        });
+      });
+    }
+
+    function initApp() {
+      loadProgress();
+
+      document.querySelectorAll(".day-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const d = Number(btn.dataset.day);
+          renderLesson(d);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("btn-test-voice").addEventListener("click", () => {
+        speakChinese("今天很好！明天三点见。", 0.95);
+      });
+
+      document.getElementById("btn-complete-day").addEventListener("click", () => {
+        if (!progress.completedDays.includes(currentDay)) {
+          progress.completedDays.push(currentDay);
+          saveProgress();
+        }
+        showToast(`Đã hoàn thành Ngày ${currentDay}!`);
+        renderLesson(currentDay);
+      });
+
+      document.getElementById("btn-next-day").addEventListener("click", () => {
+        if (LESSONS[currentDay + 1]) {
+          renderLesson(currentDay + 1);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      const roadmapBody = document.getElementById("roadmap-body");
+      roadmapBody.innerHTML = ROADMAP.map(w => `
+        <div class="rounded-xl border border-stone-200 bg-stone-50 p-3.5">
+          <h4 class="font-bold text-stone-900">${w.week}</h4>
+          <p class="text-xs text-stone-600 mt-0.5">${w.goal}</p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            ${w.days.map(d => `<span class="hanzi rounded-md bg-white border border-stone-200 px-2 py-0.5 text-xs text-stone-800">${d}</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      const modal = document.getElementById("roadmap-modal");
+      document.getElementById("btn-roadmap").addEventListener("click", () => {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      });
+      document.getElementById("btn-close-roadmap").addEventListener("click", () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      });
+
+      window.addEventListener("scroll", () => {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.round((window.scrollY / docHeight) * 100)) : 0;
+        document.getElementById("scroll-progress").style.width = pct + "%";
+      });
+
+      renderLesson(10);
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
