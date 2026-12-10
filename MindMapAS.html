@@ -1285,7 +1285,7 @@ async function olTokenReady(){
 async function olGraph(path,options={}){
  await olTokenReady();
  const u=new URL(path,OL_ORIGIN);if(u.origin!==OL_ORIGIN||!u.pathname.startsWith('/v1.0/'))throw Error('Đường dẫn Graph không hợp lệ.');
- const r=await fetch(u.href,{...options,credentials:'omit',headers:{...options.headers,Authorization:'Bearer '+olAccess}});
+ const r=await fetch(u.href,{cache:'no-store',...options,credentials:'omit',headers:{...options.headers,Authorization:'Bearer '+olAccess}});
  if(r.status===412||r.status===409)throw Error('File trên OneDrive đã thay đổi. OL chưa ghi đè.');
  if(!r.ok)throw Error(r.status===401||r.status===403?'Tài khoản chưa có quyền với thư mục OneDrive này.':'OneDrive trả lỗi '+r.status+'.');
  return r.status===204?null:r.json()
@@ -1319,14 +1319,49 @@ function olRender(){
   const b=document.createElement('button');b.type='button';b.className='olFile';b.textContent=item.name;b.onclick=()=>{if(olDialogMode==='save'){$('olSaveName').value=item.name;olRender();$('olSaveName').focus()}else olOpen(item.id)};b.classList.toggle('chosen',olDialogMode==='save'&&item.name===$('olSaveName').value);list.append(b)
  }
 }
+function olDownloadURL(item){
+ for(const [key,value] of Object.entries(item||{})){
+  if(!['@microsoft.graph.downloadurl','@content.downloadurl'].includes(key.toLowerCase())||typeof value!=='string'||!value.trim())continue;
+  try{const u=new URL(value);if(u.protocol==='https:'&&u.hostname&&!u.username&&!u.password)return u.href}catch{}
+ }
+ return '';
+}
+async function olDownloadAddress(item){
+ const base=olItemURL(item.id);
+ for(const path of [base,base+'?select=id,@microsoft.graph.downloadUrl',base+'?$select=id,@microsoft.graph.downloadUrl']){
+  let detail;try{detail=await olGraph(path)}catch{continue}
+  if(detail?.id!==item.id)continue;
+  const url=olDownloadURL(detail);if(url)return url;
+ }
+ // Some personal drives expose the annotation on the user's drive route.
+ // Require the same item's ID and validate that this route is the same drive.
+ try{
+  const drive=await olGraph('/v1.0/me/drive?$select=id');
+  if(drive?.id===olFolder.driveId){
+   const detail=await olGraph('/v1.0/me/drive/items/'+olSeg(item.id)+'?select=id,@microsoft.graph.downloadUrl');
+   if(detail?.id===item.id){const url=olDownloadURL(detail);if(url)return url}
+  }
+ }catch{}
+ throw Error('OneDrive chưa cấp link đọc cho file '+item.name+'. Chưa mở hoặc ghi đè file.');
+}
 async function olRead(id){
- const item=await olGraph(olItemURL(id)+'?$select=id,name,eTag,size,file,parentReference,@microsoft.graph.downloadUrl');
- if(!olParentMatches(item)||!item.file||!item.eTag||!/\.json$/i.test(item.name))throw Error('Không phải file JSON trong thư mục Mindmap đã định.');
- if(item.size>32*1024*1024)throw Error('File vượt quá 32 MB.');
- const url=new URL(item['@microsoft.graph.downloadUrl']);if(url.protocol!=='https:')throw Error('Link đọc JSON không hợp lệ.');
- const r=await fetch(url.href,{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('Chưa đọc được nội dung JSON.');
- const raw=await r.json(),m=validate(raw);
- return {item,raw,m}
+ const item=await olGraph(olItemURL(id)+'?$select=id,name,eTag,size,file,parentReference');
+ if(item?.id!==id||!olParentMatches(item)||!item.file||!item.eTag||!/\.json$/i.test(item.name))throw Error('Không phải file JSON trong thư mục Mindmap đã định.');
+ const limit=32*1024*1024;
+ if(item.size>limit)throw Error('File vượt quá 32 MB.');
+ const url=olDownloadURL(item)||await olDownloadAddress(item);
+ let response;
+ try{response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'})}
+ catch{throw Error('Trình duyệt chưa đọc được file JSON trên OneDrive. Không có file nào bị ghi đè.')}
+ if(!response.ok)throw Error('OneDrive chưa trả được nội dung JSON (HTTP '+response.status+').');
+ if(Number(response.headers.get('Content-Length'))>limit)throw Error('File vượt quá 32 MB.');
+ let raw;
+ if(response.body){
+  const reader=response.body.getReader(),decoder=new TextDecoder();let text='',size=0;
+  while(true){const part=await reader.read();if(part.done)break;size+=part.value.length;if(size>limit){await reader.cancel();throw Error('File vượt quá 32 MB.')}text+=decoder.decode(part.value,{stream:true})}
+  try{raw=JSON.parse(text+decoder.decode())}catch{throw Error(item.name+' không phải JSON hợp lệ.')}
+ }else{try{raw=await response.json()}catch{throw Error(item.name+' không phải JSON hợp lệ.')}}
+ const m=validate(raw);return {item,raw,m};
 }
 function olBinding(m){return Object.prototype.hasOwnProperty.call(olSetting.bindings,m.id)?olSetting.bindings[m.id]:null}
 function olBind(m,item){
